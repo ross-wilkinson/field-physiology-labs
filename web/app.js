@@ -1,4 +1,4 @@
-import { LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS, TRIPS } from './labs.js';
+import { LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS } from './labs.js';
 import { MAX_ELEVATION_M, MIN_ELEVATION_M, clampElevation, elevationMetrics, inspiredO2MmHg } from './model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +7,6 @@ const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
 let tier = 'phone';
 let elevationM = 2000;
 
-const ACTIVE_2027_IDS = new Set(TRIPS[0]?.labs ?? []);
 const ELEVATION_PRESETS = [0, 1500, 2000, 3000, 4500];
 
 /**
@@ -68,10 +67,10 @@ function initThemeToggle() {
 
 function buildAltitudeCurveSvg(currentM) {
   const w = 360;
-  const h = 112;
+  const h = 104;
   const padL = 38;
   const padR = 14;
-  const padT = 14;
+  const padT = 12;
   const padB = 22;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
@@ -107,6 +106,52 @@ function buildAltitudeCurveSvg(currentM) {
     </svg>`;
 }
 
+function altitudeCalculatorMarkup() {
+  return `
+    <div id="elevation" class="embeddedCalc" aria-labelledby="calc-heading">
+      <div class="embeddedCalcHead">
+        <p id="calc-heading" class="embeddedCalcTitle">Interactive Elevation &amp; Barometric Calculator</p>
+        <span class="badgeMeta">20.93% ambient O<sub>2</sub></span>
+      </div>
+      <div class="calcControls">
+        <div class="calcControlHead">
+          <label class="calcControlLabel" for="elev-range">Elevation</label>
+          <div class="calcNumGroup">
+            <input id="elev-num" class="calcNumInput" type="number" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation in meters" />
+            <span class="calcUnit">m</span>
+          </div>
+        </div>
+        <input id="elev-range" class="calcRange" type="range" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation slider in meters" />
+        <div id="elev-presets" class="calcPresets" aria-label="Elevation presets"></div>
+      </div>
+
+      <div class="calcMetrics" aria-live="polite">
+        <div class="calcTile">
+          <span class="calcTileLabel">Inspired PO<sub>2</sub></span>
+          <span class="calcTileValue calcTileValueAccent" id="calc-pio2"></span>
+        </div>
+        <div class="calcTile">
+          <span class="calcTileLabel">Share of sea-level PIO<sub>2</sub></span>
+          <span class="calcTileValue" id="calc-share"></span>
+        </div>
+        <div class="calcTile">
+          <span class="calcTileLabel">Barometric pressure (P<sub>B</sub>)</span>
+          <span class="calcTileValue" id="calc-pb"></span>
+        </div>
+        <div class="calcTile">
+          <span class="calcTileLabel">Sea-level equiv. O<sub>2</sub></span>
+          <span class="calcTileValue" id="calc-eff"></span>
+        </div>
+      </div>
+
+      <div class="calcChartWrap" id="calc-chart"></div>
+      <p class="calcContext" id="calc-context"></p>
+      <p class="calcFormulaNote">
+        P<sub>IO2</sub> = 0.2093 &times; (P<sub>B</sub> &minus; 47 mmHg water vapor at 37 &deg;C). Air remains 20.93% O<sub>2</sub> by volume; lower P<sub>B</sub> reduces P<sub>IO2</sub> to the same level as breathing the sea-level equivalent O<sub>2</sub>% shown above.
+      </p>
+    </div>`;
+}
+
 function renderAltitude() {
   const m = elevationMetrics(elevationM);
   const pio2Rounded = Math.round(m.inspiredO2MmHg);
@@ -116,7 +161,7 @@ function renderAltitude() {
 
   if ($('kpi-pio2')) {
     $('kpi-pio2').textContent = `${pio2Rounded} mmHg`;
-    $('kpi-pio2-sub').textContent = `${shareRounded}% of sea level at ${m.elevationM.toLocaleString()} m`;
+    $('kpi-pio2-sub').textContent = `${shareRounded}% of sea-level PIO2 at ${m.elevationM.toLocaleString()} m`;
   }
 
   if ($('elev-range') && Number($('elev-range').value) !== m.elevationM) {
@@ -141,17 +186,13 @@ function renderAltitude() {
         `<button type="button" class="calcPresetBtn" data-elev-preset="${p}" aria-pressed="${p === m.elevationM}">${p.toLocaleString()} m</button>`,
     ).join('');
   }
-
-  const inlineOut = $('altitude-inline-out');
-  if (inlineOut) {
-    inlineOut.innerHTML = `At <strong>${m.elevationM.toLocaleString()} m</strong>: air pressure <strong>${pbRounded} mmHg</strong>, inspired PO<sub>2</sub> <strong>${pio2Rounded} mmHg</strong> (<strong>${shareRounded}%</strong> of sea level, effective O<sub>2</sub> <strong>${effO2Formatted}%</strong>).`;
-  }
 }
 
 function renderTiers() {
   const activeTier = TIERS.find((t) => t.id === tier);
   $('tiers').innerHTML = TIERS.map(
-    (t) => `<button type="button" role="radio" aria-checked="${t.id === tier}" data-tier="${t.id}">${t.label}</button>`,
+    (t, idx) =>
+      `<button type="button" role="radio" aria-checked="${t.id === tier}" data-tier="${t.id}">Tier ${idx + 1} &middot; ${t.label}</button>`,
   ).join('');
   $('tier-note').textContent = activeTier.note;
   if ($('kpi-tier-name')) {
@@ -159,42 +200,11 @@ function renderTiers() {
   }
 }
 
-function renderTrips() {
-  $('trips').innerHTML = TRIPS.map((t) => {
-    const activePills = t.labs.map((id) => {
-      const lab = LABS.find((l) => l.id === id);
-      const shortName = lab.title.split(':')[0];
-      return `<a class="tripPill" href="#${lab.id}">${shortName}</a>`;
-    });
-    const restPills = LABS.filter((l) => !t.labs.includes(l.id)).map((lab) => {
-      const shortName = lab.title.split(':')[0];
-      return `<a class="tripPill tripPillMuted" href="#${lab.id}">${shortName} (route-dependent)</a>`;
-    });
-    return `
-      <li class="tripItem">
-        <strong>${t.year}, ${t.region}:</strong> Four core labs match the route; two wait for routes with altitude or a range.
-        <div class="tripTagRow">${activePills.join('')}${restPills.join('')}</div>
-      </li>`;
-  }).join('');
-}
-
 function renderLabs() {
   const tierLabel = TIERS.find((t) => t.id === tier).label;
   $('labs').innerHTML = LABS.map((lab, i) => {
     const numStr = String(i + 1).padStart(2, '0');
     const shortTopic = lab.title.split(':')[0].toUpperCase();
-    const on2027Route = ACTIVE_2027_IDS.has(lab.id);
-    const routeTag = on2027Route
-      ? '<span class="routeBadge routeBadgeActive">2027 route</span>'
-      : '<span class="routeBadge">Route-dependent</span>';
-
-    const altitudeBanner =
-      lab.calculator === 'altitude'
-        ? `<div class="altitudeInlineSync">
-             <span id="altitude-inline-out"></span>
-             <a href="#elevation-o2">Adjust elevation &uarr;</a>
-           </div>`
-        : '';
 
     const sourcesHtml = lab.sources
       ? `<details class="sources">
@@ -210,14 +220,13 @@ function renderLabs() {
         <div>
           <div class="labTop">
             <span class="labBadge">Lab ${numStr} &middot; ${shortTopic}</span>
-            ${routeTag}
           </div>
           <p class="labSetting">${lab.setting}</p>
           <h3 class="labTitle" id="${lab.id}-h">${lab.title}</h3>
         </div>
         <p class="question">${lab.question}</p>
         <p class="labWhy">${lab.why}</p>
-        ${altitudeBanner}
+        ${lab.calculator === 'altitude' ? altitudeCalculatorMarkup() : ''}
         <div class="cols">
           <div class="subCard">
             <h3>What students measure</h3>
@@ -289,30 +298,33 @@ $('tiers').addEventListener('click', (e) => {
   renderAltitude();
 });
 
-$('elev-range').addEventListener('input', (e) => {
-  setElevation(e.target.value);
+$('labs').addEventListener('input', (e) => {
+  if (e.target.id === 'elev-range') {
+    setElevation(e.target.value);
+    return;
+  }
+  if (e.target.id === 'elev-num') {
+    const raw = e.target.value.trim();
+    if (raw === '') return;
+    const v = Number(raw);
+    if (!Number.isFinite(v) || v < MIN_ELEVATION_M || v > MAX_ELEVATION_M) return;
+    setElevation(v);
+  }
 });
 
-$('elev-num').addEventListener('input', (e) => {
-  const raw = e.target.value.trim();
-  if (raw === '') return;
-  const v = Number(raw);
-  if (!Number.isFinite(v) || v < MIN_ELEVATION_M || v > MAX_ELEVATION_M) return;
-  setElevation(v);
+$('labs').addEventListener('focusout', (e) => {
+  if (e.target.id === 'elev-num') {
+    e.target.value = String(elevationM);
+  }
 });
 
-$('elev-num').addEventListener('blur', () => {
-  $('elev-num').value = String(elevationM);
-});
-
-$('elev-presets').addEventListener('click', (e) => {
+$('labs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-elev-preset]');
   if (!b) return;
   setElevation(b.dataset.elevPreset);
 });
 
 initThemeToggle();
-renderTrips();
 renderTiers();
 renderLabs();
 renderAltitude();

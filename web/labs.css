@@ -25,7 +25,7 @@
 }
 
 .kpiValue {
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--fg);
@@ -43,24 +43,30 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Top Bento row: Budget Tiers + Trip Route (7fr) and Elevation O2 Calculator (5fr) */
-.bentoGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 22px;
-  align-items: stretch;
-}
-
-.bentoWide,
-.bentoSide {
+/* Sleek Equipment Budget Tier Bar above the 6 Field Labs */
+.budgetBar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 24px;
 }
 
-.subSection {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
+.budgetBarCopy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.budgetBarCopy h2 {
+  font-size: 19px;
+}
+
+.budgetBarNote {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fg-secondary);
 }
 
 /* Segmented budget selector */
@@ -72,6 +78,7 @@
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
+  flex: none;
 }
 
 .segmented button {
@@ -80,7 +87,7 @@
   font-weight: 600;
   border: 0;
   border-radius: 10px;
-  padding: 8px 15px;
+  padding: 8px 14px;
   cursor: pointer;
   background: transparent;
   color: var(--muted);
@@ -102,65 +109,38 @@
   outline-offset: 1px;
 }
 
-.tripSummary {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tripItem {
-  padding: 12px 14px;
-  border-radius: 14px;
+/* Embedded Elevation & Barometric Pressure Calculator inside Lab 5 */
+.embeddedCalc {
+  padding: 16px;
+  border-radius: 16px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--fg-secondary);
-}
-
-.tripItem strong {
-  color: var(--fg);
-}
-
-.tripTagRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.tripPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  background: var(--violet-soft);
-  color: var(--violet);
-  border: 1px solid var(--violet-border);
-  transition: opacity 0.15s ease;
-}
-
-.tripPill:hover {
-  opacity: 0.85;
-}
-
-.tripPillMuted {
-  background: var(--surface-1);
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-
-/* Elevation Oxygen Calculator Card */
-.calcControls {
+  border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.embeddedCalcHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.embeddedCalcTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+
+.calcControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .calcControlHead {
@@ -173,7 +153,7 @@
 .calcControlLabel {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--fg-secondary);
+  color: var(--fg);
 }
 
 .calcNumGroup {
@@ -189,17 +169,16 @@
   font-variant-numeric: tabular-nums;
   width: 84px;
   text-align: right;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--fg);
 }
 
 .calcNumInput:focus-visible {
   outline: 2px solid var(--violet-accent);
   outline-offset: 1px;
-  background: var(--surface-1);
 }
 
 .calcUnit {
@@ -228,7 +207,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--muted);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -246,32 +225,31 @@
 }
 
 .calcMetrics {
-  margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .calcTile {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--surface-2);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-1);
   border: 1px solid var(--border);
 }
 
 .calcTileLabel {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .calcTileValue {
   display: block;
-  margin-top: 4px;
-  font-size: 22px;
+  margin-top: 3px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--fg);
@@ -283,16 +261,15 @@
 }
 
 .calcTileUnit {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
 }
 
 .calcChartWrap {
-  margin-top: 14px;
-  padding: 10px 12px 8px;
-  border-radius: 14px;
-  background: var(--surface-2);
+  padding: 8px 10px 6px;
+  border-radius: 12px;
+  background: var(--surface-1);
   border: 1px solid var(--border);
 }
 
@@ -303,10 +280,17 @@
 }
 
 .calcContext {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--fg-secondary);
+}
+
+.calcFormulaNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 /* Labs Section Header & 2-Column Bento Grid */
@@ -316,13 +300,14 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px 20px;
-  padding: 6px 2px 0;
+  padding: 2px 2px 0;
 }
 
 .labs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+  align-items: stretch;
 }
 
 .lab {
@@ -362,26 +347,8 @@
   }
 }
 
-.routeBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--muted);
-}
-
-.routeBadgeActive {
-  background: var(--good-bg);
-  color: var(--good);
-  border-color: transparent;
-}
-
 .labSetting {
-  margin: 0;
+  margin: 6px 0 0;
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
@@ -410,31 +377,6 @@
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--fg-secondary);
-}
-
-.altitudeInlineSync {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 11px 14px;
-  border-radius: 14px;
-  background: var(--violet-soft);
-  border: 1px solid var(--violet-border);
-  font-size: 13.5px;
-  color: var(--fg);
-}
-
-.altitudeInlineSync a {
-  color: var(--violet);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.altitudeInlineSync a:hover {
-  text-decoration: underline;
 }
 
 .cols {
@@ -526,6 +468,7 @@
   color: var(--muted);
   border-top: 1px solid var(--border);
   padding-top: 10px;
+  margin-top: auto;
 }
 
 .sources summary {
@@ -626,9 +569,6 @@ tbody td {
 }
 
 @media (max-width: 960px) {
-  .bentoGrid {
-    grid-template-columns: 1fr;
-  }
   .labs {
     grid-template-columns: 1fr;
   }

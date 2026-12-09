@@ -11,7 +11,7 @@ import {
   effectiveO2Pct,
   elevationMetrics,
 } from '../web/model.js';
-import { LABS, TIERS, TRIPS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
+import { LABS, TIERS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,7 +40,7 @@ test('ISA barometric pressure and inspired PO2 physics', () => {
   assert.ok(Math.abs(m.inspiredO2MmHg - 107.46) < 0.2);
 });
 
-test('All 6 labs preserve 3 equipment tiers and opt-out path', () => {
+test('All 6 labs preserve 3 equipment tiers, opt-out path, and updated physiology', () => {
   assert.equal(LABS.length, 6);
   assert.equal(TIERS.length, 3);
   assert.equal(OPT_OUT_TEMPLATE.length, 5);
@@ -57,26 +57,33 @@ test('All 6 labs preserve 3 equipment tiers and opt-out path', () => {
     }
   }
 
-  for (const trip of TRIPS) {
-    for (const id of trip.labs) {
-      assert.ok(LABS.some((l) => l.id === id), `Unknown trip lab ${id}`);
-    }
-  }
+  const lab2 = LABS.find((l) => l.id === 'terrain');
+  assert.ok(/CO2/i.test(lab2.why), 'Lab 2 must explain oxidized mass loss via exhaled CO2');
+
+  const lab3 = LABS.find((l) => l.id === 'snorkel');
+  assert.ok(/dry/i.test(lab3.why) && /trigeminal/i.test(lab3.why), 'Lab 3 must include paired dry vs. cold-water dive reflex');
+  assert.ok(/onboard memory/i.test(lab3.wearableLesson), 'Lab 3 must state chest straps with onboard memory record underwater');
+
+  const lab5 = LABS.find((l) => l.id === 'altitude');
+  assert.ok(lab5.calculator === 'altitude', 'Lab 5 must own the altitude calculator');
+  assert.ok(/20\.93%/.test(lab5.why), 'Lab 5 must clarify air remains 20.93% O2');
 });
 
 test('Published web tree passes hygiene and copy invariants', () => {
   const webDir = path.join(ROOT, 'web');
   const files = fs.readdirSync(webDir);
+  const banned = /(Tangier|Atlas|Malaga|\[VERIFY\]|the portfolio|Earlier trips|Spain and Morocco|This Year's Trip|This year’s trip)/i;
+
   for (const file of files) {
     assert.ok(!file.toLowerCase().endsWith('.pdf'), `Unexpected PDF in web/: ${file}`);
     const content = fs.readFileSync(path.join(webDir, file), 'utf8');
-    assert.ok(!/(Tangier|Atlas|Malaga|\[VERIFY\])/i.test(content), `Banned term in ${file}`);
-    assert.ok(!/the portfolio/i.test(content), `Found "the portfolio" in ${file}`);
+    assert.ok(!banned.test(content), `Banned or removed phrase in ${file}`);
   }
 
   const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
   assert.ok(!html.includes('rw-portfolio-bar'));
   assert.ok(html.includes('my portfolio'));
+  assert.ok(html.includes('M6 17h4.5l2.5-6 4 11 3-7 2 2H26'), 'Canonical Portfolio squircle SVG missing');
   const htmlBodyText = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
   assert.ok(!htmlBodyText.includes('!'), 'Found exclamation mark in HTML prose');
 
