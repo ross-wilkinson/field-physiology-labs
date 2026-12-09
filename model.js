@@ -44,8 +44,8 @@ export function seaLevelSharePct(h) {
 }
 
 /**
- * Normobaric sea-level equivalent inspired oxygen fraction (%) producing the same PIO2.
- * Ambient air stays 20.93% O2 by volume; lower barometric pressure lowers PIO2 proportionally.
+ * Sea-level equivalent FiO2 (%) that yields the same inspired PO2 at 760 mmHg.
+ * Ambient air remains 20.93% O2 at all elevations; lower PB lowers PIO2 proportionally.
  * @param {number} h Elevation in meters.
  * @returns {number}
  */
@@ -66,15 +66,15 @@ export function elevationMetrics(h) {
 
   let context;
   if (elevationM < 500) {
-    context = 'Sea-level baseline. Resting SpO2 is typically 97 to 99%, and resting ventilation stays at baseline.';
+    context = 'Sea-level baseline (20.93% ambient O2). Resting SpO2 is typically 97 to 99%, and resting ventilation stays at baseline.';
   } else if (elevationM < 1500) {
-    context = 'Low elevation. Inspired PO2 drops modestly, while arterial saturation usually stays near sea-level values at rest.';
+    context = 'Low elevation (still 20.93% O2, lower PB). Inspired PO2 drops modestly while resting arterial saturation stays near sea level.';
   } else if (elevationM < 2500) {
-    context = 'Moderate altitude. Ventilation rises within minutes and maximal aerobic capacity begins to dip.';
+    context = 'Moderate altitude (still 20.93% O2, lower PB). Ventilation rises within minutes and maximal aerobic capacity begins to dip.';
   } else if (elevationM < 3500) {
-    context = 'High-altitude threshold. Resting heart rate and breathing rise measurably; watch for headache or dizziness.';
+    context = 'High-altitude threshold (still 20.93% O2, lower PB). Resting heart rate and breathing rise measurably; watch for headache or dizziness.';
   } else {
-    context = 'High altitude. Steep drop in inspired PO2 drives pronounced hyperventilation and measurable SpO2 desaturation.';
+    context = 'High altitude (still 20.93% O2, steep PB drop). Lower inspired PO2 drives pronounced hyperventilation and measurable SpO2 desaturation.';
   }
 
   return {

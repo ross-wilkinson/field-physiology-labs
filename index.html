@@ -27,9 +27,9 @@
         <span>Field Physiology Labs</span>
       </a>
       <div class="navLinks">
-        <a href="#labs-section">Labs</a>
         <a href="#budget-tiers">Budget Tiers</a>
-        <a href="#elevation-o2">Elevation O2</a>
+        <a href="#labs-section">Labs</a>
+        <a href="#elevation">Elevation</a>
         <a href="#opt-out">Opt-Out</a>
         <a href="#other-projects">Other projects</a>
         <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
@@ -39,12 +39,12 @@
 
   <main class="pageWrap">
     <header class="heroHeader">
-      <p class="eyebrow">Field physiology &middot; study abroad curriculum</p>
-      <h1>How heat, terrain and g-forces turn study abroad into a wearable physiology lab</h1>
+      <p class="eyebrow">Field physiology &middot; wearable curriculum</p>
+      <h1>How heat, terrain and g-forces turn everyday environments into a wearable physiology lab</h1>
       <p class="lede">
         A textbook tells students their heart rate rises in the heat. A steam room lets them watch it happen on their
-        own wrist. These six labs use the sensors students already carry, and each trip runs the labs that fit where it
-        goes.
+        own wrist. Six field physiology labs built around everyday wearables, with three equipment tiers and a no-penalty
+        opt-out path in every lab.
       </p>
     </header>
 
@@ -52,103 +52,41 @@
       <div class="kpiCard">
         <span class="kpiLabel">Curriculum</span>
         <span class="kpiValue">6 Field Labs</span>
-        <span class="kpiSub">Heat, terrain, breath-hold, g-forces, altitude, archery</span>
+        <span class="kpiSub">Heat, metabolism, breath-hold, g-forces, altitude, archery</span>
       </div>
       <div class="kpiCard">
-        <span class="kpiLabel">Equipment Tiers</span>
-        <span class="kpiValue">3 Budgets</span>
-        <span class="kpiSub" id="kpi-tier-name">Smartphone only</span>
+        <span class="kpiLabel">Active Kit</span>
+        <span class="kpiValue" id="kpi-tier-name">Smartphone only</span>
+        <span class="kpiSub">3 equipment budgets switchable live</span>
       </div>
       <div class="kpiCard">
         <span class="kpiLabel">Opt-Out Coverage</span>
         <span class="kpiValue">100% Parity</span>
-        <span class="kpiSub">Non-recording credit option in every lab</span>
+        <span class="kpiSub">No-penalty credit option in every lab</span>
       </div>
       <div class="kpiCard">
-        <span class="kpiLabel">Inspired PO<sub>2</sub></span>
+        <span class="kpiLabel">Lab 5 &middot; Inspired PO<sub>2</sub></span>
         <span class="kpiValue kpiValueAccent" id="kpi-pio2">115 mmHg</span>
-        <span class="kpiSub" id="kpi-pio2-sub">77% of sea level at 2,000 m</span>
+        <span class="kpiSub" id="kpi-pio2-sub">77% of sea-level PIO2 at 2,000 m</span>
       </div>
     </section>
 
-    <div class="bentoGrid">
-      <section id="budget-tiers" class="panel bentoWide" aria-labelledby="tier-heading">
-        <div class="panelHead panelHeadWrap">
-          <div>
-            <p class="eyebrow">Equipment &amp; route planning</p>
-            <h2 id="tier-heading">What kit do you have?</h2>
-          </div>
-          <span class="badgeMeta">3 equipment budgets</span>
-        </div>
-        <p class="panelLead">
-          Every lab works at three budgets. Pick one to update the equipment list across all six lab protocols.
-        </p>
-        <div class="segmented" role="radiogroup" aria-label="Equipment budget tier" id="tiers"></div>
-        <p class="note" id="tier-note"></p>
-
-        <div class="subSection" aria-labelledby="trips-heading">
-          <h3 id="trips-heading">This year&rsquo;s trip</h3>
-          <p class="note" style="margin-top: 0; margin-bottom: 10px;">
-            Summer 2027 is the first full run. Earlier trips were practice.
-          </p>
-          <ul id="trips" class="tripSummary"></ul>
-        </div>
-      </section>
-
-      <section id="elevation-o2" class="panel bentoSide" aria-labelledby="calc-heading">
-        <div class="panelHead panelHeadWrap">
-          <div>
-            <p class="eyebrow">Standard atmosphere &middot; ISA</p>
-            <h2 id="calc-heading">Elevation &rarr; Inspired O<sub>2</sub></h2>
-          </div>
-          <span class="badgeMeta">Lab 05 tool</span>
-        </div>
-        <div class="calcControls">
-          <div class="calcControlHead">
-            <label class="calcControlLabel" for="elev-range">Trip elevation</label>
-            <div class="calcNumGroup">
-              <input id="elev-num" class="calcNumInput" type="number" min="0" max="5000" step="100" value="2000" aria-label="Trip elevation in meters" />
-              <span class="calcUnit">m</span>
-            </div>
-          </div>
-          <input id="elev-range" class="calcRange" type="range" min="0" max="5000" step="100" value="2000" aria-label="Trip elevation slider in meters" />
-          <div id="elev-presets" class="calcPresets" aria-label="Elevation presets"></div>
-        </div>
-
-        <div class="calcMetrics" aria-live="polite">
-          <div class="calcTile">
-            <span class="calcTileLabel">Inspired PO<sub>2</sub></span>
-            <span class="calcTileValue calcTileValueAccent" id="calc-pio2">115 <span class="calcTileUnit">mmHg</span></span>
-          </div>
-          <div class="calcTile">
-            <span class="calcTileLabel">vs. Sea Level</span>
-            <span class="calcTileValue" id="calc-share">77%</span>
-          </div>
-          <div class="calcTile">
-            <span class="calcTileLabel">Barometric Pressure</span>
-            <span class="calcTileValue" id="calc-pb">596 <span class="calcTileUnit">mmHg</span></span>
-          </div>
-          <div class="calcTile">
-            <span class="calcTileLabel">Effective O<sub>2</sub></span>
-            <span class="calcTileValue" id="calc-eff">16.1%</span>
-          </div>
-        </div>
-
-        <div class="calcChartWrap" id="calc-chart"></div>
-        <p class="calcContext" id="calc-context"></p>
-        <p class="note">
-          P<sub>IO2</sub> = 0.2093 &times; (P<sub>B</sub> &minus; 47 mmHg water vapor at 37 &deg;C). Ambient O<sub>2</sub> remains 20.93%; effective O<sub>2</sub> shows the sea-level equivalent FiO<sub>2</sub>. Weather moves real pressure by a few percent.
-        </p>
-      </section>
-    </div>
+    <section id="budget-tiers" class="panel budgetBar" aria-labelledby="tier-heading">
+      <div class="budgetBarCopy">
+        <p class="eyebrow">Equipment budget tiers</p>
+        <h2 id="tier-heading">Choose your kit budget</h2>
+        <p class="budgetBarNote" id="tier-note"></p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Equipment budget tier" id="tiers"></div>
+    </section>
 
     <section id="labs-section" aria-labelledby="labs-heading">
       <div class="sectionHeaderRow">
         <div>
           <p class="eyebrow">Field curriculum &middot; 6 protocols</p>
-          <h2 id="labs-heading">All six study-abroad wearable labs</h2>
+          <h2 id="labs-heading">Six wearable field physiology labs</h2>
         </div>
-        <span class="badgeMeta">Each lab includes safety rules &amp; opt-out parity</span>
+        <span class="badgeMeta">Safety rules &amp; opt-out parity in every lab</span>
       </div>
       <div id="labs" class="labs" style="margin-top: 14px;"></div>
     </section>
@@ -193,7 +131,19 @@
         </p>
       </div>
       <ul class="miniCardGrid">
-        <li>
+        <li class="miniCardItem">
+          <a class="miniCardLink" href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">
+            <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1D1D1F" />
+              <path d="M6 17h4.5l2.5-6 4 11 3-7 2 2H26" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="miniCardBody">
+              <span class="miniCardTitle">Portfolio</span>
+              <span class="miniCardTag">Exercise physiology, sensors, and endurance apps</span>
+            </span>
+          </a>
+        </li>
+        <li class="miniCardItem">
           <a class="miniCardLink" href="https://openwearablevalidation.org" target="_blank" rel="noreferrer">
             <svg class="miniCardIcon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
               <defs>
@@ -230,7 +180,7 @@
             </span>
           </a>
         </li>
-        <li>
+        <li class="miniCardItem">
           <a class="miniCardLink" href="https://ross-wilkinson.github.io/cadence-lock-investigator/" target="_blank" rel="noreferrer">
             <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="8" fill="#1D1D1F" />
@@ -243,7 +193,7 @@
             </span>
           </a>
         </li>
-        <li>
+        <li class="miniCardItem">
           <a class="miniCardLink" href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">
             <svg class="miniCardIcon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
               <rect width="36" height="36" rx="9" fill="#111318" />
@@ -256,7 +206,7 @@
             </span>
           </a>
         </li>
-        <li>
+        <li class="miniCardItem">
           <a class="miniCardLink" href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">
             <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="8" fill="#5C800F" />
@@ -267,11 +217,11 @@
             </svg>
             <span class="miniCardBody">
               <span class="miniCardTitle">HYROX Conditioning Method</span>
-              <span class="miniCardTag">HRR zones, 38-min 4&times;4, and station medal standards</span>
+              <span class="miniCardTag">HRR zones, 38-min 4&times;4, and medal standards</span>
             </span>
           </a>
         </li>
-        <li>
+        <li class="miniCardItem">
           <a class="miniCardLink" href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">
             <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="8" fill="#111318" />
