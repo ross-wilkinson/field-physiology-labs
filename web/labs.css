@@ -37,3 +37,8 @@ mark.verify { background: transparent; color: var(--warn); border: 1px solid cur
 .calc label { display: block; font-weight: 600; margin-bottom: 6px; }
 .calc input { font: inherit; width: 8em; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); }
 .calc p { margin: 8px 0 0; }
+
+.other-projects { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.other-projects a { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 600; }
+.other-projects a span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.other-projects a:hover { border-color: var(--accent); color: var(--accent); }
