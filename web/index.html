@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field physiology labs</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="labs.css" />
+  <style>
+    .rw-portfolio-bar { background: #1d1d1f; padding: 6px 16px; font: 500 13px/20px -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+    .rw-portfolio-bar a { color: #f5f5f7; text-decoration: none; }
+    .rw-portfolio-bar a:hover { text-decoration: underline; }
+    .rw-portfolio-bar a:focus-visible { outline: 2px solid #2997ff; outline-offset: 2px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <nav class="rw-portfolio-bar" aria-label="Portfolio"><a href="https://ross-wilkinson.github.io/">&larr; Ross Wilkinson &middot; Portfolio</a></nav>
+  <main>
+    <header>
+      <p class="eyebrow">Field physiology &middot; study abroad</p>
+      <h1>How heat, terrain and g-forces turn study abroad into a wearable physiology lab</h1>
+      <p class="lede">
+        A textbook tells students their heart rate rises in the heat. A steam room lets them watch it happen on their
+        own wrist. These six labs use the sensors students already carry, and each trip runs the labs that fit where it
+        goes.
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="trips-heading">
+      <h2 id="trips-heading">This year&rsquo;s trip</h2>
+      <p>Summer 2027 is the first full run. Earlier trips were practice.</p>
+      <ul id="trips" class="rules"></ul>
+    </section>
+
+    <section class="panel tier-picker" aria-labelledby="tier-heading">
+      <h2 id="tier-heading">What kit do you have?</h2>
+      <p>Every lab works at three budgets. Pick one to see the kit list change.</p>
+      <div class="segmented" role="radiogroup" aria-label="Budget tier" id="tiers"></div>
+      <p class="note" id="tier-note"></p>
+    </section>
+
+    <div id="labs" class="labs"></div>
+
+    <section class="panel" aria-labelledby="optout-heading">
+      <p class="eyebrow">Used in every lab</p>
+      <h2 id="optout-heading">The opt-out template</h2>
+      <p>Measuring your own body should never be a condition of the grade. These five rules go in every lab handout.</p>
+      <ol id="optout" class="rules"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="privacy-heading">
+      <p class="eyebrow">For instructors</p>
+      <h2 id="privacy-heading">HIPAA, FERPA or the IRB?</h2>
+      <p>
+        Three sets of rules get mixed up when a class collects heart rate. Here is which one usually applies, and where
+        to check. This is orientation, not legal advice. Your institution&rsquo;s privacy office and IRB have the final word.
+      </p>
+      <div class="table-wrap"><table id="privacy"></table></div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
