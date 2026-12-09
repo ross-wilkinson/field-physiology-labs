@@ -84,11 +84,12 @@
       <div class="sectionHeaderRow">
         <div>
           <p class="eyebrow">Field curriculum &middot; 6 protocols</p>
-          <h2 id="labs-heading">Six wearable field physiology labs</h2>
+          <h2 id="labs-heading">Select a lab protocol</h2>
         </div>
-        <span class="badgeMeta">Safety rules &amp; opt-out parity in every lab</span>
+        <span class="badgeMeta" id="active-lab-counter">Lab 1 of 6</span>
       </div>
-      <div id="labs" class="labs" style="margin-top: 14px;"></div>
+      <div id="lab-tabs" class="labTabList" role="tablist" aria-label="Field physiology labs"></div>
+      <div id="lab-panel-host"></div>
     </section>
 
     <section id="opt-out" class="panel" aria-labelledby="optout-heading">
