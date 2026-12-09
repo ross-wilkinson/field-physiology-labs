@@ -4,10 +4,27 @@ import { MAX_ELEVATION_M, MIN_ELEVATION_M, clampElevation, elevationMetrics, ins
 const $ = (id) => document.getElementById(id);
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
+const LAB_TAB_LABELS = {
+  heat: 'Heat',
+  terrain: 'Metabolism',
+  snorkel: 'Dive Reflex',
+  karting: 'G-Forces',
+  altitude: 'Altitude',
+  archery: 'Archery',
+};
+
 let tier = 'phone';
 let elevationM = 2000;
+let activeLabId = resolveInitialLabId();
 
 const ELEVATION_PRESETS = [0, 1500, 2000, 3000, 4500];
+
+function resolveInitialLabId() {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash === 'elevation') return 'altitude';
+  if (LABS.some((l) => l.id === hash)) return hash;
+  return LABS[0].id;
+}
 
 /**
  * Destination-aware ThemeToggle: icon and label always indicate where the next click takes you.
@@ -67,7 +84,7 @@ function initThemeToggle() {
 
 function buildAltitudeCurveSvg(currentM) {
   const w = 360;
-  const h = 104;
+  const h = 112;
   const padL = 38;
   const padR = 14;
   const padT = 12;
@@ -113,42 +130,48 @@ function altitudeCalculatorMarkup() {
         <p id="calc-heading" class="embeddedCalcTitle">Interactive Elevation &amp; Barometric Calculator</p>
         <span class="badgeMeta">20.93% ambient O<sub>2</sub></span>
       </div>
-      <div class="calcControls">
-        <div class="calcControlHead">
-          <label class="calcControlLabel" for="elev-range">Elevation</label>
-          <div class="calcNumGroup">
-            <input id="elev-num" class="calcNumInput" type="number" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation in meters" />
-            <span class="calcUnit">m</span>
+      <div class="embeddedCalcBody">
+        <div class="embeddedCalcLeft">
+          <div class="calcControls">
+            <div class="calcControlHead">
+              <label class="calcControlLabel" for="elev-range">Elevation</label>
+              <div class="calcNumGroup">
+                <input id="elev-num" class="calcNumInput" type="number" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation in meters" />
+                <span class="calcUnit">m</span>
+              </div>
+            </div>
+            <input id="elev-range" class="calcRange" type="range" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation slider in meters" />
+            <div id="elev-presets" class="calcPresets" aria-label="Elevation presets"></div>
+          </div>
+
+          <div class="calcMetrics" aria-live="polite">
+            <div class="calcTile">
+              <span class="calcTileLabel">Inspired PO<sub>2</sub></span>
+              <span class="calcTileValue calcTileValueAccent" id="calc-pio2"></span>
+            </div>
+            <div class="calcTile">
+              <span class="calcTileLabel">Share of sea-level PIO<sub>2</sub></span>
+              <span class="calcTileValue" id="calc-share"></span>
+            </div>
+            <div class="calcTile">
+              <span class="calcTileLabel">Barometric pressure (P<sub>B</sub>)</span>
+              <span class="calcTileValue" id="calc-pb"></span>
+            </div>
+            <div class="calcTile">
+              <span class="calcTileLabel">Sea-level equiv. O<sub>2</sub></span>
+              <span class="calcTileValue" id="calc-eff"></span>
+            </div>
           </div>
         </div>
-        <input id="elev-range" class="calcRange" type="range" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation slider in meters" />
-        <div id="elev-presets" class="calcPresets" aria-label="Elevation presets"></div>
-      </div>
 
-      <div class="calcMetrics" aria-live="polite">
-        <div class="calcTile">
-          <span class="calcTileLabel">Inspired PO<sub>2</sub></span>
-          <span class="calcTileValue calcTileValueAccent" id="calc-pio2"></span>
-        </div>
-        <div class="calcTile">
-          <span class="calcTileLabel">Share of sea-level PIO<sub>2</sub></span>
-          <span class="calcTileValue" id="calc-share"></span>
-        </div>
-        <div class="calcTile">
-          <span class="calcTileLabel">Barometric pressure (P<sub>B</sub>)</span>
-          <span class="calcTileValue" id="calc-pb"></span>
-        </div>
-        <div class="calcTile">
-          <span class="calcTileLabel">Sea-level equiv. O<sub>2</sub></span>
-          <span class="calcTileValue" id="calc-eff"></span>
+        <div class="embeddedCalcRight">
+          <div class="calcChartWrap" id="calc-chart"></div>
+          <p class="calcContext" id="calc-context"></p>
+          <p class="calcFormulaNote">
+            P<sub>IO2</sub> = 0.2093 &times; (P<sub>B</sub> &minus; 47 mmHg water vapor at 37 &deg;C). Air remains 20.93% O<sub>2</sub> by volume; lower P<sub>B</sub> reduces P<sub>IO2</sub> to the same level as breathing the sea-level equivalent O<sub>2</sub>% shown at left.
+          </p>
         </div>
       </div>
-
-      <div class="calcChartWrap" id="calc-chart"></div>
-      <p class="calcContext" id="calc-context"></p>
-      <p class="calcFormulaNote">
-        P<sub>IO2</sub> = 0.2093 &times; (P<sub>B</sub> &minus; 47 mmHg water vapor at 37 &deg;C). Air remains 20.93% O<sub>2</sub> by volume; lower P<sub>B</sub> reduces P<sub>IO2</sub> to the same level as breathing the sea-level equivalent O<sub>2</sub>% shown above.
-      </p>
     </div>`;
 }
 
@@ -200,44 +223,84 @@ function renderTiers() {
   }
 }
 
-function renderLabs() {
-  const tierLabel = TIERS.find((t) => t.id === tier).label;
-  $('labs').innerHTML = LABS.map((lab, i) => {
+function renderTabList() {
+  const activeIndex = LABS.findIndex((l) => l.id === activeLabId);
+  if ($('active-lab-counter')) {
+    $('active-lab-counter').textContent = `Lab ${activeIndex + 1} of ${LABS.length}`;
+  }
+
+  $('lab-tabs').innerHTML = LABS.map((lab, i) => {
+    const selected = lab.id === activeLabId;
     const numStr = String(i + 1).padStart(2, '0');
-    const shortTopic = lab.title.split(':')[0].toUpperCase();
-
-    const sourcesHtml = lab.sources
-      ? `<details class="sources">
-           <summary>Sources (${lab.sources.length})</summary>
-           <ol>${lab.sources
-             .map((s) => `<li>${s.url ? `<a href="${s.url}" target="_blank" rel="noreferrer">${s.label}</a>` : s.label}</li>`)
-             .join('')}</ol>
-         </details>`
-      : '';
-
+    const shortName = LAB_TAB_LABELS[lab.id] ?? lab.title.split(':')[0];
     return `
-      <article class="panel lab" id="${lab.id}" aria-labelledby="${lab.id}-h">
-        <div>
-          <div class="labTop">
-            <span class="labBadge">Lab ${numStr} &middot; ${shortTopic}</span>
-          </div>
+      <button
+        type="button"
+        role="tab"
+        class="labTabBtn"
+        id="tab-${lab.id}"
+        data-lab-tab="${lab.id}"
+        aria-selected="${selected}"
+        aria-controls="lab-panel"
+        tabindex="${selected ? '0' : '-1'}"
+      >
+        <span class="labTabNum">Lab ${numStr}</span>
+        <span class="labTabName">${shortName}</span>
+      </button>`;
+  }).join('');
+}
+
+function renderActiveLab() {
+  const idx = Math.max(0, LABS.findIndex((l) => l.id === activeLabId));
+  const lab = LABS[idx];
+  const prevLab = idx > 0 ? LABS[idx - 1] : null;
+  const nextLab = idx < LABS.length - 1 ? LABS[idx + 1] : null;
+  const numStr = String(idx + 1).padStart(2, '0');
+  const shortTopic = (LAB_TAB_LABELS[lab.id] ?? lab.title.split(':')[0]).toUpperCase();
+  const tierLabel = TIERS.find((t) => t.id === tier).label;
+
+  const sourcesHtml = lab.sources
+    ? `<details class="sources">
+         <summary>Sources (${lab.sources.length})</summary>
+         <ol>${lab.sources
+           .map((s) => `<li>${s.url ? `<a href="${s.url}" target="_blank" rel="noreferrer">${s.label}</a>` : s.label}</li>`)
+           .join('')}</ol>
+       </details>`
+    : '';
+
+  const prevLabel = prevLab ? `&larr; ${String(idx).padStart(2, '0')} &middot; ${LAB_TAB_LABELS[prevLab.id]}` : '&larr; First lab';
+  const nextLabel = nextLab ? `${String(idx + 2).padStart(2, '0')} &middot; ${LAB_TAB_LABELS[nextLab.id]} &rarr;` : 'Last lab &rarr;';
+
+  $('lab-panel-host').innerHTML = `
+    <article
+      class="panel lab"
+      id="lab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-${lab.id}"
+      tabindex="0"
+    >
+      <div>
+        <div class="labTop">
+          <span class="labBadge">Lab ${numStr} &middot; ${shortTopic}</span>
           <p class="labSetting">${lab.setting}</p>
-          <h3 class="labTitle" id="${lab.id}-h">${lab.title}</h3>
         </div>
-        <p class="question">${lab.question}</p>
-        <p class="labWhy">${lab.why}</p>
-        ${lab.calculator === 'altitude' ? altitudeCalculatorMarkup() : ''}
-        <div class="cols">
-          <div class="subCard">
-            <h3>What students measure</h3>
-            ${list(lab.measure)}
-          </div>
-          <div class="subCard">
-            <h3>Kit: ${tierLabel}</h3>
-            ${list(lab.kit[tier])}
-          </div>
+        <h3 class="labTitle" id="${lab.id}-h">${lab.title}</h3>
+      </div>
+      <p class="question">${lab.question}</p>
+      <p class="labWhy">${lab.why}</p>
+      ${lab.calculator === 'altitude' ? altitudeCalculatorMarkup() : ''}
+      <div class="cols">
+        <div class="subCard">
+          <h3>What students measure</h3>
+          ${list(lab.measure)}
         </div>
-        <p class="callout"><strong>The wearable lesson.</strong> ${lab.wearableLesson}</p>
+        <div class="subCard">
+          <h3>Kit: ${tierLabel}</h3>
+          ${list(lab.kit[tier])}
+        </div>
+      </div>
+      <p class="callout"><strong>The wearable lesson.</strong> ${lab.wearableLesson}</p>
+      <div class="cols">
         <div class="safetyBox">
           <h3>Safety protocol</h3>
           ${list(lab.safety)}
@@ -246,9 +309,44 @@ function renderLabs() {
           <h4>If a student opts out</h4>
           <p>${lab.optOut}</p>
         </div>
-        ${sourcesHtml}
-      </article>`;
-  }).join('');
+      </div>
+      ${sourcesHtml}
+      <div class="labPager" aria-label="Lab pagination">
+        <button
+          type="button"
+          class="labPagerBtn"
+          ${prevLab ? `data-lab-nav="${prevLab.id}"` : 'disabled'}
+        >${prevLabel}</button>
+        <span class="badgeMeta">${idx + 1} / ${LABS.length}</span>
+        <button
+          type="button"
+          class="labPagerBtn"
+          ${nextLab ? `data-lab-nav="${nextLab.id}"` : 'disabled'}
+        >${nextLabel}</button>
+      </div>
+    </article>`;
+
+  if (lab.calculator === 'altitude') {
+    renderAltitude();
+  }
+}
+
+function selectLab(id, { updateHash = true, focusTab = false, scrollToSection = false } = {}) {
+  if (!LABS.some((l) => l.id === id)) return;
+  activeLabId = id;
+  renderTabList();
+  renderActiveLab();
+  if (updateHash && window.location.hash !== `#${id}`) {
+    history.replaceState(null, '', `#${id}`);
+  }
+  if (focusTab) {
+    const tabBtn = $(`tab-${id}`);
+    if (tabBtn) tabBtn.focus();
+  }
+  if (scrollToSection) {
+    const host = $('labs-section');
+    if (host) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function renderOptOutAndPrivacy() {
@@ -294,11 +392,41 @@ $('tiers').addEventListener('click', (e) => {
   if (!b) return;
   tier = b.dataset.tier;
   renderTiers();
-  renderLabs();
-  renderAltitude();
+  renderActiveLab();
 });
 
-$('labs').addEventListener('input', (e) => {
+$('lab-tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lab-tab]');
+  if (!b) return;
+  selectLab(b.dataset.labTab);
+});
+
+$('lab-tabs').addEventListener('keydown', (e) => {
+  const idx = LABS.findIndex((l) => l.id === activeLabId);
+  if (idx < 0) return;
+  let nextIdx = null;
+  if (e.key === 'ArrowRight') nextIdx = (idx + 1) % LABS.length;
+  else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + LABS.length) % LABS.length;
+  else if (e.key === 'Home') nextIdx = 0;
+  else if (e.key === 'End') nextIdx = LABS.length - 1;
+  if (nextIdx === null) return;
+  e.preventDefault();
+  selectLab(LABS[nextIdx].id, { focusTab: true });
+});
+
+$('lab-panel-host').addEventListener('click', (e) => {
+  const navBtn = e.target.closest('[data-lab-nav]');
+  if (navBtn) {
+    selectLab(navBtn.dataset.labNav, { scrollToSection: true });
+    return;
+  }
+  const presetBtn = e.target.closest('[data-elev-preset]');
+  if (presetBtn) {
+    setElevation(presetBtn.dataset.elevPreset);
+  }
+});
+
+$('lab-panel-host').addEventListener('input', (e) => {
   if (e.target.id === 'elev-range') {
     setElevation(e.target.value);
     return;
@@ -312,20 +440,42 @@ $('labs').addEventListener('input', (e) => {
   }
 });
 
-$('labs').addEventListener('focusout', (e) => {
+$('lab-panel-host').addEventListener('focusout', (e) => {
   if (e.target.id === 'elev-num') {
     e.target.value = String(elevationM);
   }
 });
 
-$('labs').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-elev-preset]');
-  if (!b) return;
-  setElevation(b.dataset.elevPreset);
+function handleHashNavigation() {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash === 'elevation') {
+    if (activeLabId !== 'altitude') {
+      selectLab('altitude', { updateHash: false });
+    }
+    const el = $('elevation');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (LABS.some((l) => l.id === hash) && activeLabId !== hash) {
+    selectLab(hash, { updateHash: false, scrollToSection: true });
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href="#elevation"]');
+  if (!link) return;
+  e.preventDefault();
+  selectLab('altitude', { updateHash: false });
+  history.replaceState(null, '', '#elevation');
+  const el = $('elevation');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+
+window.addEventListener('hashchange', handleHashNavigation);
 
 initThemeToggle();
 renderTiers();
-renderLabs();
+renderTabList();
+renderActiveLab();
 renderAltitude();
 renderOptOutAndPrivacy();

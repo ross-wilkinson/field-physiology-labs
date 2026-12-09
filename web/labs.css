@@ -43,7 +43,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sleek Equipment Budget Tier Bar above the 6 Field Labs */
+/* Sleek Equipment Budget Tier Bar above the lab tabs */
 .budgetBar {
   display: flex;
   flex-wrap: wrap;
@@ -109,15 +109,174 @@
   outline-offset: 1px;
 }
 
+/* Labs Section Header + 6-Tab Horizontal Menu */
+.sectionHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 2px 2px 0;
+}
+
+.labTabList {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 18px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.labTabList::-webkit-scrollbar {
+  display: none;
+}
+
+.labTabBtn {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.labTabBtn:hover {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+
+.labTabBtn[aria-selected='true'] {
+  background: var(--violet-soft);
+  color: var(--fg);
+  border-color: var(--violet-border);
+}
+
+.labTabBtn:focus-visible {
+  outline: 2px solid var(--violet-accent);
+  outline-offset: 1px;
+}
+
+.labTabNum {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.labTabBtn[aria-selected='true'] .labTabNum {
+  color: var(--violet);
+}
+
+.labTabName {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Spacious Active Lab Panel */
+#lab-panel-host {
+  margin-top: 14px;
+}
+
+.lab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.labTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.labBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--violet);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .labBadge {
+  color: #161617;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .labBadge {
+    color: #161617;
+  }
+}
+
+.labSetting {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lab h3.labTitle {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 2.8vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--fg);
+}
+
+.question {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.labWhy {
+  margin: 0;
+  max-width: 860px;
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--fg-secondary);
+}
+
 /* Embedded Elevation & Barometric Pressure Calculator inside Lab 5 */
 .embeddedCalc {
-  padding: 16px;
+  padding: 18px 20px;
   border-radius: 16px;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .embeddedCalcHead {
@@ -135,6 +294,21 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--violet);
+}
+
+.embeddedCalcBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.embeddedCalcLeft,
+.embeddedCalcRight {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .calcControls {
@@ -267,7 +441,7 @@
 }
 
 .calcChartWrap {
-  padding: 8px 10px 6px;
+  padding: 10px 12px 8px;
   border-radius: 12px;
   background: var(--surface-1);
   border: 1px solid var(--border);
@@ -281,7 +455,7 @@
 
 .calcContext {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--fg-secondary);
 }
@@ -293,92 +467,6 @@
   color: var(--muted);
 }
 
-/* Labs Section Header & 2-Column Bento Grid */
-.sectionHeaderRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding: 2px 2px 0;
-}
-
-.labs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  align-items: stretch;
-}
-
-.lab {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.labTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.labBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--violet);
-  color: #ffffff;
-}
-
-:root[data-theme="dark"] .labBadge {
-  color: #161617;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .labBadge {
-    color: #161617;
-  }
-}
-
-.labSetting {
-  margin: 6px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.lab h3.labTitle {
-  margin: 2px 0 0;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.018em;
-  text-transform: none;
-  color: var(--fg);
-}
-
-.question {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--fg);
-}
-
-.labWhy {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--fg-secondary);
-}
-
 .cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -386,7 +474,7 @@
 }
 
 .subCard {
-  padding: 14px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -395,8 +483,8 @@
 .subCard ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.52;
   color: var(--fg-secondary);
 }
 
@@ -406,13 +494,13 @@
 
 .callout {
   margin: 0;
-  padding: 12px 14px;
+  padding: 13px 16px;
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-left: 3px solid var(--violet-accent);
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.52;
   color: var(--fg-secondary);
 }
 
@@ -421,7 +509,7 @@
 }
 
 .safetyBox {
-  padding: 13px 14px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -430,8 +518,8 @@
 .safetyBox ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.52;
   color: var(--fg-secondary);
 }
 
@@ -440,17 +528,20 @@
 }
 
 .optOutBox {
-  padding: 13px 14px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--violet-soft);
   border: 1px solid var(--violet-border);
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.52;
   color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .optOutBox h4 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -468,7 +559,6 @@
   color: var(--muted);
   border-top: 1px solid var(--border);
   padding-top: 10px;
-  margin-top: auto;
 }
 
 .sources summary {
@@ -485,6 +575,45 @@
 .sources li {
   margin-bottom: 4px;
   line-height: 1.45;
+}
+
+/* Previous / Next Lab Navigation Bar */
+.labPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.labPagerBtn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.labPagerBtn:hover:not(:disabled) {
+  background: var(--violet-soft);
+  border-color: var(--violet-border);
+  color: var(--violet);
+}
+
+.labPagerBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.labPagerBtn:focus-visible {
+  outline: 2px solid var(--violet-accent);
+  outline-offset: 2px;
 }
 
 /* Opt-out template ordered rules */
@@ -569,7 +698,10 @@ tbody td {
 }
 
 @media (max-width: 960px) {
-  .labs {
+  .labTabList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .embeddedCalcBody {
     grid-template-columns: 1fr;
   }
 }
@@ -578,10 +710,21 @@ tbody td {
   .heroKpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@media (max-width: 560px) {
   .cols {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .labTabList {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .labTabBtn {
+    flex: 0 0 auto;
+    min-width: 112px;
+  }
+  .labPager {
+    flex-wrap: wrap;
   }
 }

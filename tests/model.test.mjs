@@ -83,9 +83,14 @@ test('Published web tree passes hygiene and copy invariants', () => {
   const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
   assert.ok(!html.includes('rw-portfolio-bar'));
   assert.ok(html.includes('my portfolio'));
+  assert.ok(html.includes('role="tablist"'), 'Missing tabbed lab list in index.html');
   assert.ok(html.includes('M6 17h4.5l2.5-6 4 11 3-7 2 2H26'), 'Canonical Portfolio squircle SVG missing');
   const htmlBodyText = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
   assert.ok(!htmlBodyText.includes('!'), 'Found exclamation mark in HTML prose');
+
+  const appJs = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
+  assert.ok(appJs.includes('role="tabpanel"'), 'Missing tabpanel markup in app.js');
+  assert.ok(appJs.includes('ArrowRight') && appJs.includes('ArrowLeft'), 'Missing keyboard arrow navigation');
 
   const labsJs = fs.readFileSync(path.join(webDir, 'labs.js'), 'utf8');
   assert.ok(!labsJs.includes('!'), 'Found exclamation mark in labs.js');
