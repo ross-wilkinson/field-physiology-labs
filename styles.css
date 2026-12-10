@@ -84,6 +84,15 @@ html {
   scroll-padding-top: 72px;
 }
 
+#budget-tiers,
+#labs-section,
+#elevation,
+#opt-out,
+#privacy,
+#other-projects {
+  scroll-margin-top: 72px;
+}
+
 html,
 body {
   min-height: 100%;
@@ -129,6 +138,7 @@ body {
   color: var(--fg);
   text-decoration: none;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .brandIcon {
@@ -138,10 +148,29 @@ body {
   flex: none;
 }
 
+.navRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .navLinks {
   display: flex;
   align-items: center;
   gap: 18px;
+  min-width: 0;
+  padding: 4px 2px;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.navLinks::-webkit-scrollbar {
+  display: none;
 }
 
 .navLinks a {
@@ -150,6 +179,7 @@ body {
   color: var(--fg-secondary);
   text-decoration: none;
   white-space: nowrap;
+  flex: 0 0 auto;
   transition: color 0.15s ease;
 }
 
@@ -168,7 +198,7 @@ body {
   background: transparent;
   color: var(--fg-secondary);
   cursor: pointer;
-  flex: none;
+  flex: 0 0 auto;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -415,9 +445,17 @@ a {
 @media (max-width: 680px) {
   .topNavInner {
     padding: 0 16px;
+    gap: 10px;
   }
-  .navLinks a {
-    display: none;
+  .brandMark {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .navRight {
+    gap: 8px;
+  }
+  .navLinks {
+    gap: 14px;
   }
   .pageWrap {
     padding: 24px 16px 48px;
