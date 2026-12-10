@@ -84,6 +84,8 @@ test('Published web tree passes hygiene and copy invariants', () => {
   assert.ok(!html.includes('rw-portfolio-bar'));
   assert.ok(html.includes('my portfolio'));
   assert.ok(html.includes('role="tablist"'), 'Missing tabbed lab list in index.html');
+  assert.ok(html.includes('id="kpi-pio2-btn"'), 'Missing clickable PO2 KPI button in index.html');
+  assert.ok(html.includes('class="navRight"'), 'Missing .navRight wrapper in index.html');
   assert.ok(html.includes('M6 17h4.5l2.5-6 4 11 3-7 2 2H26'), 'Canonical Portfolio squircle SVG missing');
   const htmlBodyText = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
   assert.ok(!htmlBodyText.includes('!'), 'Found exclamation mark in HTML prose');
@@ -91,6 +93,11 @@ test('Published web tree passes hygiene and copy invariants', () => {
   const appJs = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
   assert.ok(appJs.includes('role="tabpanel"'), 'Missing tabpanel markup in app.js');
   assert.ok(appJs.includes('ArrowRight') && appJs.includes('ArrowLeft'), 'Missing keyboard arrow navigation');
+  assert.ok(appJs.includes('Live Calc'), 'Missing Live Calc badge on Lab 5 tab');
+  assert.ok(appJs.includes('kpi-pio2-btn'), 'Missing PO2 KPI click wiring in app.js');
+
+  const stylesCss = fs.readFileSync(path.join(webDir, 'styles.css'), 'utf8');
+  assert.ok(stylesCss.includes('scroll-margin-top: 72px'), 'Missing sticky-nav scroll-margin-top offset');
 
   const labsJs = fs.readFileSync(path.join(webDir, 'labs.js'), 'utf8');
   assert.ok(!labsJs.includes('!'), 'Found exclamation mark in labs.js');

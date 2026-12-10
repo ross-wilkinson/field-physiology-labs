@@ -43,6 +43,42 @@
   font-variant-numeric: tabular-nums;
 }
 
+.kpiCardAction {
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpiCardAction:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet-border);
+}
+
+.kpiCardAction:active {
+  transform: translateY(0);
+}
+
+.kpiCardAction:focus-visible {
+  outline: 2px solid var(--violet-accent);
+  outline-offset: 2px;
+}
+
+.kpiActionHint {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+
+.kpiCardAction:hover .kpiActionHint {
+  color: var(--violet);
+}
+
 /* Sleek Equipment Budget Tier Bar above the lab tabs */
 .budgetBar {
   display: flex;
@@ -78,7 +114,8 @@
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  flex: none;
+  flex: 0 1 auto;
+  max-width: 100%;
 }
 
 .segmented button {
@@ -172,6 +209,15 @@
   outline-offset: 1px;
 }
 
+.labTabMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
 .labTabNum {
   font-size: 10.5px;
   font-weight: 700;
@@ -182,6 +228,39 @@
 
 .labTabBtn[aria-selected='true'] .labTabNum {
   color: var(--violet);
+}
+
+.labTabBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
+  background: var(--violet-soft);
+  color: var(--violet);
+  border: 1px solid var(--violet-border);
+}
+
+.labTabBtn[aria-selected='true'] .labTabBadge {
+  background: var(--violet);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+:root[data-theme="dark"] .labTabBtn[aria-selected='true'] .labTabBadge {
+  color: #161617;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .labTabBtn[aria-selected='true'] .labTabBadge {
+    color: #161617;
+  }
 }
 
 .labTabName {

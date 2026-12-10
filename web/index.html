@@ -26,12 +26,14 @@
         </svg>
         <span>Field Physiology Labs</span>
       </a>
-      <div class="navLinks">
-        <a href="#budget-tiers">Budget Tiers</a>
-        <a href="#labs-section">Labs</a>
-        <a href="#elevation">Elevation</a>
-        <a href="#opt-out">Opt-Out</a>
-        <a href="#other-projects">Other projects</a>
+      <div class="navRight">
+        <div class="navLinks">
+          <a href="#budget-tiers">Budget Tiers</a>
+          <a href="#labs-section">Labs</a>
+          <a href="#elevation">Elevation</a>
+          <a href="#opt-out">Opt-Out</a>
+          <a href="#other-projects">Other projects</a>
+        </div>
         <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
       </div>
     </div>
@@ -64,11 +66,12 @@
         <span class="kpiValue">100% Parity</span>
         <span class="kpiSub">No-penalty credit option in every lab</span>
       </div>
-      <div class="kpiCard">
+      <button type="button" class="kpiCard kpiCardAction" id="kpi-pio2-btn">
         <span class="kpiLabel">Lab 5 &middot; Inspired PO<sub>2</sub></span>
         <span class="kpiValue kpiValueAccent" id="kpi-pio2">115 mmHg</span>
         <span class="kpiSub" id="kpi-pio2-sub">77% of sea-level PIO2 at 2,000 m</span>
-      </div>
+        <span class="kpiActionHint">Open calculator &darr;</span>
+      </button>
     </section>
 
     <section id="budget-tiers" class="panel budgetBar" aria-labelledby="tier-heading">

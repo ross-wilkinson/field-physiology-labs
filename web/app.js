@@ -244,7 +244,10 @@ function renderTabList() {
         aria-controls="lab-panel"
         tabindex="${selected ? '0' : '-1'}"
       >
-        <span class="labTabNum">Lab ${numStr}</span>
+        <span class="labTabMeta">
+          <span class="labTabNum">Lab ${numStr}</span>
+          ${lab.calculator === 'altitude' ? '<span class="labTabBadge">Live Calc</span>' : ''}
+        </span>
         <span class="labTabName">${shortName}</span>
       </button>`;
   }).join('');
@@ -446,14 +449,21 @@ $('lab-panel-host').addEventListener('focusout', (e) => {
   }
 });
 
+function openElevationCalculator({ updateHash = true } = {}) {
+  if (activeLabId !== 'altitude') {
+    selectLab('altitude', { updateHash: false });
+  }
+  if (updateHash && window.location.hash !== '#elevation') {
+    history.replaceState(null, '', '#elevation');
+  }
+  const el = $('elevation');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function handleHashNavigation() {
   const hash = window.location.hash.replace(/^#/, '');
   if (hash === 'elevation') {
-    if (activeLabId !== 'altitude') {
-      selectLab('altitude', { updateHash: false });
-    }
-    const el = $('elevation');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openElevationCalculator({ updateHash: false });
     return;
   }
   if (LABS.some((l) => l.id === hash) && activeLabId !== hash) {
@@ -461,14 +471,15 @@ function handleHashNavigation() {
   }
 }
 
+$('kpi-pio2-btn')?.addEventListener('click', () => {
+  openElevationCalculator();
+});
+
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href="#elevation"]');
   if (!link) return;
   e.preventDefault();
-  selectLab('altitude', { updateHash: false });
-  history.replaceState(null, '', '#elevation');
-  const el = $('elevation');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  openElevationCalculator();
 });
 
 window.addEventListener('hashchange', handleHashNavigation);
