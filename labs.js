@@ -1,10 +1,33 @@
 // Lab content. Every lab is written for a kind of environment, not a named venue.
 
 export const TIERS = [
-  { id: 'phone', label: 'Phone only', cost: 'About $40', note: 'A phone with a stopwatch, a camera pulse app and a free sensor app such as phyphox. Add a bathroom scale and a large bowl.' },
-  { id: 'wearable', label: 'Polar H10', cost: 'About $460', shared: '$150', note: 'The phone kit plus a Polar H10 for each student: a chest strap and the sensor that clips onto it. Paired with a phone, it gives heart rate every second, R-R intervals in milliseconds, and an estimate of breathing rate.' },
-  { id: 'lab', label: 'Lab kit', cost: 'About $720', shared: '$400', note: 'Both kits above plus one fingertip pulse oximeter, an infrared thermometer, a water thermometer and a handheld weather meter.' },
+  { id: 'phone', label: 'Basic kit' },
+  { id: 'wearable', label: 'Wearables', intro: 'Everything in the basic kit, plus:' },
+  { id: 'lab', label: 'Premium kit', intro: 'Everything in the wearables kit, plus:' },
 ];
+
+/** Approximate US retail prices, December 2026. The bowl and water thermometer are estimates. */
+export const GEAR = {
+  h10: { name: 'Polar H10', price: 105 },
+  scale: { name: 'bathroom scale', price: 30 },
+  bowl: { name: 'large bowl', price: 10 },
+  oximeter: { name: 'fingertip oximeter', price: 30 },
+  skinThermometer: { name: 'infrared thermometer', price: 40 },
+  waterThermometer: { name: 'water thermometer', price: 15 },
+  weatherMeter: { name: 'weather meter', price: 180 },
+};
+
+export const GROUP_SIZE = 4;
+
+/** Gear the basic kit needs, and what the premium kit adds to it, each item counted once. */
+export const basicGear = (labs) => [...new Set(labs.flatMap((lab) => lab.buy.basic))];
+export const premiumGear = (labs) => [...new Set(labs.flatMap((lab) => lab.buy.lab))].filter((id) => basicGear(labs).includes(id) === false);
+
+/** Cost per student: a group splits one set of shared gear, and each student has a Polar H10 unless `h10s` says otherwise. */
+export function costPerStudent(labs, tierId, h10s = GROUP_SIZE) {
+  const shared = [...basicGear(labs), ...(tierId === 'lab' ? premiumGear(labs) : [])].reduce((sum, id) => sum + GEAR[id].price, 0);
+  return Math.round((shared + (tierId === 'phone' ? 0 : h10s * GEAR.h10.price)) / GROUP_SIZE);
+}
 
 export const DEFAULT_HOURS = 2;
 
@@ -30,13 +53,14 @@ export const LABS = [
         steps: [[20, 'Safety check and baseline: resting pulse, body mass and thermal comfort'], [15, 'Control: sit in a room at normal temperature and take the same measurements'], [10, 'Steam room: pulse and comfort rating every 2 minutes'], [30, 'Full recovery and drinks. Anyone whose pulse is not back near baseline stops here'], [10, 'Dry sauna: the same measurements'], [25, 'Recovery: pulse every 2 minutes, then drink, dry off and reweigh'], [45, 'Compare the three sessions, and check the watch against a hand-counted pulse'], [25, 'Discussion: why a cooler, wetter room can feel harder']],
       },
     },
+    buy: { basic: ['scale'], lab: ['skinThermometer'] },
     kit: {
-      phone: ['Pulse counted by hand at the wrist for 30 seconds, because phones stay outside the hot room', 'A bathroom scale for body mass', 'Thermal comfort and effort ratings on a shared form'],
+      phone: ['Pulse counted by hand at the wrist for 30 seconds, because phones stay outside the hot room', 'A bathroom scale that reads to 0.1 kg, for body mass', 'Thermal comfort and effort ratings on a shared form'],
       wearable: ['Polar H10 heart rate, recorded the whole session in rooms up to 50 °C', 'A watch worn alongside it, if the maker rates it for the heat', 'Overnight heart rate variability, the night before and the night after'],
-      lab: ['Infrared skin thermometer', 'Calibrated scale (0.1 kg)', 'Urine color chart for hydration'],
+      lab: ['Infrared skin thermometer', 'Urine color chart for hydration'],
     },
     limits: {
-      phone: 'Skin temperature needs the infrared thermometer from the lab kit.',
+      phone: 'Skin temperature needs the infrared thermometer from the premium kit.',
       wearable: 'The Polar H10 is rated to 50 °C. In a hotter room, leave it outside and count pulse by hand.',
     },
     wearableLesson: 'Watch how optical heart rate behaves when the skin is wet and hot. The Polar H10 is the reference.',
@@ -76,6 +100,7 @@ export const LABS = [
         steps: [[15, 'Baseline: resting heart rate and breathing rate'], [110, 'Walk with the same climb near the start and near the end, stopping to measure'], [35, 'Compare the two climbs: did heart rate, kcal and fuel mix change when the work did not?'], [20, 'Discussion']],
       },
     },
+    buy: { basic: [], lab: ['weatherMeter'] },
     kit: {
       phone: ['GPS tracking app for pace, distance and elevation', 'phyphox pressure log on barometer-equipped phones to see each climb as falling air pressure', 'Camera pulse, breathing count and effort rating at each stop'],
       wearable: ['Polar H10 heart rate and watch-predicted kcal, recorded for the whole walk', 'The energy sources breakdown in Polar Flow, which needs only the Polar H10', 'Polar H10 breathing rate at each stop, checked against a one-minute count', 'Watch barometric elevation compared with phone GPS'],
@@ -113,14 +138,15 @@ export const LABS = [
         steps: [[15, 'Safety briefing, and practice the supervising roles'], [10, 'Baseline: seated resting heart rate'], [75, 'Two dry, two lukewarm and two cool-water holds each, in rotating order, with full recovery between'], [50, 'Compare the three conditions and rank what slows the heart most'], [30, 'Discussion']],
       },
     },
+    buy: { basic: ['bowl'], lab: ['oximeter', 'waterThermometer'] },
     kit: {
       phone: ['Stopwatch to time the paired dry and cool-water holds', 'Camera pulse at the bench, with a fingertip on the lens for the whole hold and a classmate keeping the phone dry'],
       wearable: ['Polar H10 streaming R-R intervals to a phone at the bench, where the strap stays out of the water', 'Polar H10 saving R-R intervals to its own memory during in-water holds or an optional surface snorkel, downloaded afterward'],
       lab: ['Fingertip pulse oximeter', '1-lead ECG across the bench trials, which the Polar H10 can stream to a compatible app', 'Thermometer for the cool-water bowl (10–15 °C)'],
     },
     limits: {
-      phone: 'Camera apps average over several seconds, so they can miss the deepest slowing. SpO2 needs the oximeter from the lab kit.',
-      wearable: 'SpO2 needs the oximeter from the lab kit.',
+      phone: 'Camera apps average over several seconds, so they can miss the deepest slowing. SpO2 needs the oximeter from the premium kit.',
+      wearable: 'SpO2 needs the oximeter from the premium kit.',
     },
     wearableLesson: 'Bluetooth does not carry through water, so a live display drops out once the strap goes under. The Polar H10 keeps recording to its onboard memory and sends the session to the phone afterward. Each saved session holds either heart rate once per second or R-R intervals in milliseconds, depending on how the app starts it. Choose R-R intervals to see the heart slow beat by beat.',
     safety: [
@@ -157,6 +183,7 @@ export const LABS = [
       3: null,
     },
     noThree: 'There is no 3-hour version. Two hours answers the question, and a third would only add laps.',
+    buy: { basic: [], lab: [] },
     kit: {
       phone: ['phyphox acceleration log (without g), phone strapped flat in a chest pocket or mount; divide by 9.81 m/s² to get g', 'Camera pulse at rest and as soon as the kart stops', 'Lap times from the track display'],
       wearable: ['Polar H10 heart rate during the solo laps and the race', 'Heart rate variability before and after'],
@@ -195,13 +222,11 @@ export const LABS = [
         steps: [[10, 'Use the calculator to predict the change at both heights'], [30, 'First height: resting heart rate, breathing rate and SpO2'], [25, 'The same short stair climb used at the low baseline'], [30, 'Second height: repeat the resting measurements'], [55, 'Plot SpO2 against PIO2 for all three heights, and compare devices'], [30, 'Discussion']],
       },
     },
+    buy: { basic: ['oximeter'], lab: [] },
     kit: {
-      phone: ['Count breaths for one minute with a timer', 'Camera pulse', 'Stair-climb timing with the stopwatch', 'phyphox air pressure on barometer-equipped phones, compared with the calculator'],
-      wearable: ['Watch SpO2 readings, compared with a fingertip oximeter where one is available', 'Polar H10 heart rate during the stair climb', 'Polar H10 breathing rate at rest, checked against a one-minute count'],
-      lab: ['Fingertip pulse oximeter', 'Barometer or altimeter app checked against elevation'],
-    },
-    limits: {
-      phone: 'A phone can’t measure SpO2. Borrow a fingertip oximeter, or track breathing rate and pulse and predict SpO2 from published data.',
+      phone: ['Fingertip pulse oximeter for SpO2, shared by the group', 'Count breaths for one minute with a timer', 'Camera pulse', 'Stair-climb timing with the stopwatch', 'phyphox air pressure on barometer-equipped phones, compared with the calculator'],
+      wearable: ['Watch SpO2 readings, compared with the fingertip oximeter', 'Polar H10 heart rate during the stair climb', 'Polar H10 breathing rate at rest, checked against a one-minute count'],
+      lab: ['Barometer or altimeter app checked against elevation'],
     },
     wearableLesson: 'Pulse oximeters can read high in people with darker skin. Compare devices, and talk about why that matters when a number drives a clinical decision.',
     safety: ['Plan a gentle ascent and watch for headache, nausea or dizziness', 'Anyone who feels unwell descends with a staff member', 'Check medical forms for heart and lung conditions'],
@@ -232,6 +257,7 @@ export const LABS = [
         steps: [[20, 'Range briefing, strap check and resting heart rate'], [35, 'First test: shoot with the Polar H10 and slow-motion video running'], [30, 'Match each release to its place in the heartbeat'], [20, 'Practice releasing between beats'], [30, 'Second test: the same number of arrows'], [30, 'Compare release timing and score before and after practice'], [15, 'Discussion']],
       },
     },
+    buy: { basic: [], lab: [] },
     kit: {
       phone: ['Slow-motion video to time each release', 'Camera pulse before and after each set of arrows', 'Score sheet'],
       wearable: ['Polar H10 streaming R-R intervals to a phone', 'Audio or video timestamp lined up with the strap data'],

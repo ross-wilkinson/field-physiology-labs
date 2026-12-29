@@ -1,4 +1,4 @@
-import { DEFAULT_HOURS, LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS } from './labs.js';
+import { DEFAULT_HOURS, GEAR, LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS, basicGear, costPerStudent, premiumGear } from './labs.js';
 import { MAX_ELEVATION_M, MIN_ELEVATION_M, clampElevation, elevationMetrics, inspiredO2MmHg } from './model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -191,12 +191,22 @@ function sessionMarkup(lab) {
     <p class="fine">${lab.noThree ? `${lab.noThree} ` : ''}Times are planning estimates. They leave out travel and changing.</p>`;
 }
 
+function priceLine(lab) {
+  const cost = costPerStudent([lab], tier);
+  if (tier === 'phone') return cost ? `About $${cost} per student, in groups of four` : 'Nothing to buy beyond students’ own phones';
+  return `About $${cost} per student, or $${costPerStudent([lab], tier, 1)} if a group of four shares one Polar H10`;
+}
+
+const STRAP_CARE = 'https://support.polar.com/us-en/support/maintenance_of_heart_rate_sensor_with_textile_strap';
+
 function kitMarkup(lab) {
   const t = TIERS.find((x) => x.id === tier);
   return `
-    <p class="meta">${t.cost} for four students${t.shared ? `, or ${t.shared} with one shared Polar H10` : ''}</p>
+    <p class="meta">${priceLine(lab)}</p>
+    ${t.intro ? `<p>${t.intro}</p>` : ''}
     ${list(lab.kit[tier])}
-    ${lab.limits?.[tier] ? `<p class="limit"><strong>What this kit can’t do.</strong> ${chem(lab.limits[tier])}</p>` : ''}`;
+    ${lab.limits?.[tier] ? `<p class="limit"><strong>What this kit can’t do.</strong> ${chem(lab.limits[tier])}</p>` : ''}
+    ${tier === 'phone' ? '' : `<p class="fine">If students share a Polar H10, wash the strap between users. <a href="${STRAP_CARE}" target="_blank" rel="noreferrer">Polar’s care instructions</a></p>`}`;
 }
 
 function renderLab(lab) {
@@ -278,6 +288,17 @@ function route({ initial = false } = {}) {
   if (cameFromLab) $('content').focus({ preventScroll: true });
 }
 
+/** What each kit contains, in the order the table shows them. */
+function kitContents(labs) {
+  const names = (ids) => ids.map((id) => GEAR[id].name);
+  const extra = names(premiumGear(labs));
+  return {
+    phone: ['Phones', ...names(basicGear(labs))].join(', '),
+    wearable: 'Basic kit, plus a Polar H10',
+    lab: extra.length ? `Wearables, plus ${extra.join(', ')}` : 'Same gear as wearables',
+  };
+}
+
 function renderHomeDetails() {
   $('optout').innerHTML = OPT_OUT_TEMPLATE.map((rule) => `<li>${rule}</li>`).join('');
   $('privacy-guide').innerHTML = PRIVACY_GUIDE.map(
@@ -287,9 +308,26 @@ function renderHomeDetails() {
         <p><a href="${p.link.url}" target="_blank" rel="noreferrer">${p.link.label}</a></p>
       </div>`,
   ).join('');
-  $('kit-costs').innerHTML = TIERS.map(
-    (t) => `<div class="kitCard"><h3>${t.label}</h3><p class="kitPrice">${t.cost}</p><p>${t.note}</p>${t.shared ? `<p class="kitShared">Or ${t.shared} with one shared Polar H10</p>` : ''}</div>`,
-  ).join('');
+  const row = (name, labs) => {
+    const contents = kitContents(labs);
+    return `<tr role="row"><th scope="row" role="rowheader">${name}</th>${TIERS.map(
+      (t) => `<td role="cell"><span class="tierName" aria-hidden="true">${t.label}</span><b>$${costPerStudent(labs, t.id)}</b><span>${contents[t.id]}</span></td>`,
+    ).join('')}</tr>`;
+  };
+  $('kit-costs').innerHTML = `
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lab</th>${TIERS.map((t) => `<th scope="col" role="columnheader">${t.label}</th>`).join('')}</tr></thead>
+    <tbody role="rowgroup">${LABS.map((lab) => row(NAMES[lab.id], [lab])).join('')}</tbody>
+    <tfoot role="rowgroup">${row('All six labs', LABS)}</tfoot>`;
+  const { h10, ...sharedGear } = GEAR;
+  const heat = LABS.find((l) => l.id === 'heat');
+  $('cost-notes').innerHTML = [
+    `Each student has their own ${h10.name}, at $${h10.price}.`,
+    `Groups of four share everything else, so the cost per student is a quarter of the full price: ${Object.values(sharedGear).map((g) => `${g.name} $${g.price}`).join(', ')}.`,
+    `For example, wearables for the heat lab cost $${h10.price} plus a quarter of $${GEAR.scale.price}, or about $${costPerStudent([heat], 'wearable')}.`,
+    'The price for all six labs counts each item once, because the labs reuse the same gear.',
+    `If a group shares one ${h10.name}, its cost falls to about $${Math.round(h10.price / 4)} per student.`,
+    'Prices are approximate US retail in December 2026, rounded to the nearest dollar. They leave out students’ own phones and watches, entry fees, kart and bow hire, and transport.',
+  ].map((n) => `<li>${n}</li>`).join('');
 }
 
 document.addEventListener('click', (e) => {
