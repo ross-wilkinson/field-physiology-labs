@@ -11,7 +11,7 @@ import {
   effectiveO2Pct,
   elevationMetrics,
 } from '../web/model.js';
-import { LABS, TIERS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
+import { DEFAULT_HOURS, LABS, TIERS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -69,35 +69,62 @@ test('All 6 labs preserve 3 equipment tiers, opt-out path, and updated physiolog
   assert.ok(/20\.93%/.test(lab5.why), 'Lab 5 must clarify air remains 20.93% O2');
 });
 
+test('Safety and science corrections stay in place', () => {
+  const byId = Object.fromEntries(LABS.map((l) => [l.id, l]));
+  const all = JSON.stringify(LABS) + JSON.stringify(TIERS);
+  assert.ok(!/Garmin/i.test(all), 'Polar H10 is the only named strap');
+  assert.ok(!/prior cohort/i.test(all), 'Alternatives must not reuse earlier students’ data');
+  assert.ok(/unless a clinician has cleared/i.test(byId.heat.safety.join(' ')), 'Heat lab must exclude high-risk students');
+  assert.ok(/Two classmates supervise every hold/i.test(byId.snorkel.safety.join(' ')), 'Breath-holds need two supervisors');
+  assert.ok(/lifeguard on duty/i.test(byId.snorkel.safety.join(' ')), 'In-water holds need a lifeguard');
+  assert.ok(/either heart rate once per second or R-R intervals in milliseconds/i.test(byId.snorkel.wearableLesson), 'H10 memory holds 1 Hz heart rate or R-R intervals');
+  assert.ok(/ride to the meeting points/i.test(byId.terrain.optOut), 'Walking lab needs a non-walking path');
+  for (const id of ['snorkel', 'karting', 'altitude', 'archery']) {
+    assert.ok(byId[id].limits?.phone, `State the phone-only limit for ${id}`);
+  }
+  for (const lab of LABS) assert.ok(lab.sources?.length > 0, `Missing source for ${lab.id}`);
+});
+
+test('Every session plan adds up, and only useful 3-hour versions exist', () => {
+  for (const lab of LABS) {
+    for (const h of [1, 2, 3]) {
+      const s = lab.sessions[h];
+      if (s === null) {
+        assert.ok(lab.noThree, `${lab.id} must explain why it has no ${h}-hour version`);
+        continue;
+      }
+      assert.ok(s.note && s.steps.length > 2, `${lab.id} ${h} h needs a note and steps`);
+      assert.equal(s.steps.reduce((sum, [min]) => sum + min, 0), h * 60, `${lab.id} ${h} h must total ${h * 60} min`);
+    }
+    assert.ok(lab.sessions[DEFAULT_HOURS], `${lab.id} needs the default length`);
+  }
+  for (const t of TIERS) assert.match(t.cost, /^About \$\d+$/);
+});
+
 test('Published web tree passes hygiene and copy invariants', () => {
   const webDir = path.join(ROOT, 'web');
-  const files = fs.readdirSync(webDir);
   const banned = /(Tangier|Atlas|Malaga|\[VERIFY\]|the portfolio|Earlier trips|Spain and Morocco|This Year's Trip|This year’s trip)/i;
-
+  const files = fs.readdirSync(webDir, { recursive: true }).map(String);
   for (const file of files) {
     assert.ok(!file.toLowerCase().endsWith('.pdf'), `Unexpected PDF in web/: ${file}`);
-    const content = fs.readFileSync(path.join(webDir, file), 'utf8');
-    assert.ok(!banned.test(content), `Banned or removed phrase in ${file}`);
+    if (!/\.(html|css|js)$/.test(file)) continue;
+    assert.ok(!banned.test(fs.readFileSync(path.join(webDir, file), 'utf8')), `Banned or removed phrase in ${file}`);
   }
 
   const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
-  assert.ok(!html.includes('rw-portfolio-bar'));
+  assert.ok(html.includes(`${TIERS[0].cost} to ${TIERS[2].cost.replace('About ', '')}<`), 'Home page cost range must match the kits');
   assert.ok(html.includes('my portfolio'));
-  assert.ok(html.includes('role="tablist"'), 'Missing tabbed lab list in index.html');
-  assert.ok(html.includes('id="kpi-pio2-btn"'), 'Missing clickable PO2 KPI button in index.html');
-  assert.ok(html.includes('class="navRight"'), 'Missing .navRight wrapper in index.html');
   assert.ok(html.includes('M6 17h4.5l2.5-6 4 11 3-7 2 2H26'), 'Canonical Portfolio squircle SVG missing');
-  const htmlBodyText = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
-  assert.ok(!htmlBodyText.includes('!'), 'Found exclamation mark in HTML prose');
-
-  const appJs = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
-  assert.ok(appJs.includes('role="tabpanel"'), 'Missing tabpanel markup in app.js');
-  assert.ok(appJs.includes('ArrowRight') && appJs.includes('ArrowLeft'), 'Missing keyboard arrow navigation');
-  assert.ok(appJs.includes('Live Calc'), 'Missing Live Calc badge on Lab 5 tab');
-  assert.ok(appJs.includes('kpi-pio2-btn'), 'Missing PO2 KPI click wiring in app.js');
-
-  const stylesCss = fs.readFileSync(path.join(webDir, 'styles.css'), 'utf8');
-  assert.ok(stylesCss.includes('scroll-margin-top: 72px'), 'Missing sticky-nav scroll-margin-top offset');
+  assert.ok(html.includes('name="description"') && html.includes('og:image'), 'Link preview metadata missing');
+  for (const lab of LABS) {
+    assert.ok(html.includes(`href="#${lab.id}"`) && html.includes(`id="row-${lab.id}"`), `Home page must link to ${lab.id}`);
+  }
+  const bodyText = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ');
+  assert.ok(!bodyText.includes('!'), 'Found exclamation mark in HTML prose');
+  assert.ok(!/\[[A-Z][A-Z ,]+\]/.test(bodyText), 'Found an unfilled placeholder');
+  for (const m of html.matchAll(/(?:src|href)="([\w/.-]+\.(?:js|css|jpg|png|woff2))"/g)) {
+    assert.ok(fs.existsSync(path.join(webDir, m[1])), `Missing file ${m[1]}`);
+  }
 
   const labsJs = fs.readFileSync(path.join(webDir, 'labs.js'), 'utf8');
   assert.ok(!labsJs.includes('!'), 'Found exclamation mark in labs.js');

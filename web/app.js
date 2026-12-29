@@ -1,30 +1,28 @@
-import { LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS } from './labs.js';
+import { DEFAULT_HOURS, LABS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE, TIERS } from './labs.js';
 import { MAX_ELEVATION_M, MIN_ELEVATION_M, clampElevation, elevationMetrics, inspiredO2MmHg } from './model.js';
 
 const $ = (id) => document.getElementById(id);
-const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
-const LAB_TAB_LABELS = {
+/** Set gas symbols with a subscript 2 (SpO2, PIO2, CO2, VO2, O2). */
+const chem = (text) => text.replace(/\b(SpO|PIO|VO|CO|O)2\b/g, '$1<sub>2</sub>');
+const list = (items) => `<ul>${items.map((i) => `<li>${chem(i)}</li>`).join('')}</ul>`;
+
+const NAMES = {
   heat: 'Heat',
   terrain: 'Metabolism',
-  snorkel: 'Dive Reflex',
-  karting: 'G-Forces',
+  snorkel: 'Breath-hold',
+  karting: 'G-forces',
   altitude: 'Altitude',
   archery: 'Archery',
 };
-
-let tier = 'phone';
-let elevationM = 2000;
-let activeLabId = resolveInitialLabId();
-
+const HOME_TITLE = document.title;
 const ELEVATION_PRESETS = [0, 1500, 2000, 3000, 4500];
 
-function resolveInitialLabId() {
-  const hash = window.location.hash.replace(/^#/, '');
-  if (hash === 'elevation') return 'altitude';
-  if (LABS.some((l) => l.id === hash)) return hash;
-  return LABS[0].id;
-}
+let tier = 'wearable';
+let hours = DEFAULT_HOURS;
+let elevationM = 2000;
+let openLabId = null;
+let homeScrollY = 0;
 
 /**
  * Destination-aware ThemeToggle: icon and label always indicate where the next click takes you.
@@ -83,410 +81,259 @@ function initThemeToggle() {
 }
 
 function buildAltitudeCurveSvg(currentM) {
-  const w = 360;
-  const h = 112;
-  const padL = 38;
-  const padR = 14;
-  const padT = 12;
-  const padB = 22;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
+  const w = 420;
+  const h = 210;
+  const pad = { l: 44, r: 16, t: 30, b: 30 };
   const maxP = 155;
   const minP = 70;
-
-  const xOf = (elev) => padL + (elev / MAX_ELEVATION_M) * plotW;
-  const yOf = (pio2) => padT + ((maxP - pio2) / (maxP - minP)) * plotH;
-
+  const xOf = (elev) => pad.l + (elev / MAX_ELEVATION_M) * (w - pad.l - pad.r);
+  const yOf = (p) => pad.t + ((maxP - p) / (maxP - minP)) * (h - pad.t - pad.b);
   const pts = [];
   for (let elev = 0; elev <= MAX_ELEVATION_M; elev += 250) {
     pts.push(`${xOf(elev).toFixed(1)},${yOf(inspiredO2MmHg(elev)).toFixed(1)}`);
   }
-
-  const curPio2 = inspiredO2MmHg(currentM);
-  const cx = xOf(currentM);
-  const cy = yOf(curPio2);
-
+  const cx = xOf(currentM).toFixed(1);
+  const cy = yOf(inspiredO2MmHg(currentM)).toFixed(1);
+  const grid = [150, 125, 100, 75]
+    .map(
+      (p) =>
+        `<line x1="${pad.l}" y1="${yOf(p).toFixed(1)}" x2="${w - pad.r}" y2="${yOf(p).toFixed(1)}" stroke="var(--hair)" />
+         <text x="${pad.l - 8}" y="${(yOf(p) + 5).toFixed(1)}" text-anchor="end">${p}</text>`,
+    )
+    .join('');
   return `
-    <svg class="calcChartSvg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Inspired oxygen partial pressure from 0 to 5,000 meters">
-      <line x1="${padL}" y1="${yOf(150).toFixed(1)}" x2="${w - padR}" y2="${yOf(150).toFixed(1)}" stroke="var(--border)" stroke-width="1" />
-      <line x1="${padL}" y1="${yOf(110).toFixed(1)}" x2="${w - padR}" y2="${yOf(110).toFixed(1)}" stroke="var(--border)" stroke-width="1" />
-      <line x1="${padL}" y1="${yOf(75).toFixed(1)}" x2="${w - padR}" y2="${yOf(75).toFixed(1)}" stroke="var(--border)" stroke-width="1" />
-      <text x="${padL - 6}" y="${(yOf(150) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">150</text>
-      <text x="${padL - 6}" y="${(yOf(110) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">110</text>
-      <text x="${padL - 6}" y="${(yOf(75) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">75</text>
-      <text x="${padL}" y="${h - 5}" text-anchor="start" font-size="9.5" fill="var(--muted)">0 m</text>
-      <text x="${xOf(2500).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9.5" fill="var(--muted)">2,500 m</text>
-      <text x="${w - padR}" y="${h - 5}" text-anchor="end" font-size="9.5" fill="var(--muted)">5,000 m</text>
-      <polyline fill="none" stroke="var(--violet-accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
-      <line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${h - padB}" stroke="var(--violet-border)" stroke-width="1.2" stroke-dasharray="3 3" />
-      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.8" fill="var(--violet-accent)" stroke="var(--surface-1)" stroke-width="2" />
+    <svg class="calcChartSvg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Inspired oxygen pressure falls from 149 mmHg at sea level to 75 mmHg at 5,000 meters" font-size="14" fill="var(--sub)">
+      <text x="0" y="14">Inspired oxygen pressure (mmHg)</text>
+      ${grid}
+      <text x="${pad.l}" y="${h - 6}">0 m</text>
+      <text x="${xOf(2500).toFixed(1)}" y="${h - 6}" text-anchor="middle">2,500 m</text>
+      <text x="${w - pad.r}" y="${h - 6}" text-anchor="end">5,000 m</text>
+      <polyline fill="none" stroke="var(--link)" stroke-width="3" stroke-linejoin="round" points="${pts.join(' ')}" />
+      <line x1="${cx}" y1="${pad.t}" x2="${cx}" y2="${h - pad.b}" stroke="var(--sub)" stroke-dasharray="4 4" />
+      <circle cx="${cx}" cy="${cy}" r="6" fill="var(--link)" stroke="var(--card)" stroke-width="2" />
     </svg>`;
 }
 
-function altitudeCalculatorMarkup() {
+function calculatorMarkup() {
   return `
-    <div id="elevation" class="embeddedCalc" aria-labelledby="calc-heading">
-      <div class="embeddedCalcHead">
-        <p id="calc-heading" class="embeddedCalcTitle">Interactive Elevation &amp; Barometric Calculator</p>
-        <span class="badgeMeta">20.93% ambient O<sub>2</sub></span>
-      </div>
-      <div class="embeddedCalcBody">
-        <div class="embeddedCalcLeft">
-          <div class="calcControls">
-            <div class="calcControlHead">
-              <label class="calcControlLabel" for="elev-range">Elevation</label>
-              <div class="calcNumGroup">
-                <input id="elev-num" class="calcNumInput" type="number" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation in meters" />
-                <span class="calcUnit">m</span>
-              </div>
-            </div>
-            <input id="elev-range" class="calcRange" type="range" min="0" max="5000" step="100" value="${elevationM}" aria-label="Elevation slider in meters" />
-            <div id="elev-presets" class="calcPresets" aria-label="Elevation presets"></div>
+    <section id="elevation" class="panel calcPanel" aria-labelledby="calc-h">
+      <h2 id="calc-h">Elevation calculator</h2>
+      <div class="calc">
+        <div>
+          <div class="calcRow">
+            <label for="elev-num">Elevation in meters</label>
+            <input id="elev-num" class="calcNumInput" type="number" inputmode="numeric" min="${MIN_ELEVATION_M}" max="${MAX_ELEVATION_M}" step="any" value="${elevationM}" aria-describedby="elev-error" />
           </div>
-
-          <div class="calcMetrics" aria-live="polite">
-            <div class="calcTile">
-              <span class="calcTileLabel">Inspired PO<sub>2</sub></span>
-              <span class="calcTileValue calcTileValueAccent" id="calc-pio2"></span>
-            </div>
-            <div class="calcTile">
-              <span class="calcTileLabel">Share of sea-level PIO<sub>2</sub></span>
-              <span class="calcTileValue" id="calc-share"></span>
-            </div>
-            <div class="calcTile">
-              <span class="calcTileLabel">Barometric pressure (P<sub>B</sub>)</span>
-              <span class="calcTileValue" id="calc-pb"></span>
-            </div>
-            <div class="calcTile">
-              <span class="calcTileLabel">Sea-level equiv. O<sub>2</sub></span>
-              <span class="calcTileValue" id="calc-eff"></span>
-            </div>
+          <input id="elev-range" class="calcRange" type="range" min="${MIN_ELEVATION_M}" max="${MAX_ELEVATION_M}" step="50" value="${elevationM}" aria-label="Elevation slider in meters" />
+          <div class="calcPresets" role="group" aria-label="Elevation presets">
+            ${ELEVATION_PRESETS.map((p) => `<button type="button" class="calcPresetBtn" data-elev-preset="${p}">${p.toLocaleString('en-US')} m</button>`).join('')}
           </div>
+          <p id="elev-error" class="calcError" role="status"></p>
+          <dl class="calcMetrics" aria-live="polite">
+            <div><dt>Inspired PO<sub>2</sub></dt><dd id="calc-pio2"></dd></div>
+            <div><dt>Share of sea level</dt><dd id="calc-share"></dd></div>
+            <div><dt>Barometric pressure</dt><dd id="calc-pb"></dd></div>
+            <div><dt>Sea-level equivalent O<sub>2</sub></dt><dd id="calc-eff"></dd></div>
+          </dl>
         </div>
-
-        <div class="embeddedCalcRight">
-          <div class="calcChartWrap" id="calc-chart"></div>
-          <p class="calcContext" id="calc-context"></p>
-          <p class="calcFormulaNote">
-            P<sub>IO2</sub> = 0.2093 &times; (P<sub>B</sub> &minus; 47 mmHg water vapor at 37 &deg;C). Air remains 20.93% O<sub>2</sub> by volume; lower P<sub>B</sub> reduces P<sub>IO2</sub> to the same level as breathing the sea-level equivalent O<sub>2</sub>% shown at left.
-          </p>
+        <div>
+          <div id="calc-chart"></div>
+          <p id="calc-context"></p>
+          <p class="fine">PIO<sub>2</sub> = 0.2093 &times; (barometric pressure &minus; 47 mmHg of water vapor at 37 &deg;C). The air is 20.93% oxygen at every elevation. Only its pressure changes.</p>
         </div>
       </div>
-    </div>`;
+    </section>`;
 }
 
 function renderAltitude() {
+  if (!$('elevation')) return;
   const m = elevationMetrics(elevationM);
-  const pio2Rounded = Math.round(m.inspiredO2MmHg);
-  const shareRounded = Math.round(m.seaLevelSharePct);
-  const pbRounded = Math.round(m.pressureMmHg);
-  const effO2Formatted = m.effectiveO2Pct.toFixed(1);
-
-  if ($('kpi-pio2')) {
-    $('kpi-pio2').textContent = `${pio2Rounded} mmHg`;
-    $('kpi-pio2-sub').textContent = `${shareRounded}% of sea-level PIO2 at ${m.elevationM.toLocaleString()} m`;
-  }
-
-  if ($('elev-range') && Number($('elev-range').value) !== m.elevationM) {
-    $('elev-range').value = String(m.elevationM);
-  }
-  if ($('elev-num') && document.activeElement !== $('elev-num')) {
-    $('elev-num').value = String(m.elevationM);
-  }
-
-  if ($('calc-pio2')) {
-    $('calc-pio2').innerHTML = `${pio2Rounded} <span class="calcTileUnit">mmHg</span>`;
-    $('calc-share').textContent = `${shareRounded}%`;
-    $('calc-pb').innerHTML = `${pbRounded} <span class="calcTileUnit">mmHg</span>`;
-    $('calc-eff').textContent = `${effO2Formatted}%`;
-    $('calc-context').textContent = m.context;
-    $('calc-chart').innerHTML = buildAltitudeCurveSvg(m.elevationM);
-  }
-
-  if ($('elev-presets')) {
-    $('elev-presets').innerHTML = ELEVATION_PRESETS.map(
-      (p) =>
-        `<button type="button" class="calcPresetBtn" data-elev-preset="${p}" aria-pressed="${p === m.elevationM}">${p.toLocaleString()} m</button>`,
-    ).join('');
+  $('elev-range').value = String(m.elevationM);
+  if (document.activeElement !== $('elev-num')) $('elev-num').value = String(m.elevationM);
+  $('calc-pio2').textContent = `${Math.round(m.inspiredO2MmHg)} mmHg`;
+  $('calc-share').textContent = `${Math.round(m.seaLevelSharePct)}%`;
+  $('calc-pb').textContent = `${Math.round(m.pressureMmHg)} mmHg`;
+  $('calc-eff').textContent = `${m.effectiveO2Pct.toFixed(1)}%`;
+  $('calc-context').innerHTML = chem(m.context);
+  $('calc-chart').innerHTML = buildAltitudeCurveSvg(m.elevationM);
+  for (const btn of document.querySelectorAll('[data-elev-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.elevPreset) === m.elevationM));
   }
 }
 
-function renderTiers() {
-  const activeTier = TIERS.find((t) => t.id === tier);
-  $('tiers').innerHTML = TIERS.map(
-    (t, idx) =>
-      `<button type="button" role="radio" aria-checked="${t.id === tier}" data-tier="${t.id}">Tier ${idx + 1} &middot; ${t.label}</button>`,
-  ).join('');
-  $('tier-note').textContent = activeTier.note;
-  if ($('kpi-tier-name')) {
-    $('kpi-tier-name').textContent = activeTier.label;
-  }
-}
-
-function renderTabList() {
-  const activeIndex = LABS.findIndex((l) => l.id === activeLabId);
-  if ($('active-lab-counter')) {
-    $('active-lab-counter').textContent = `Lab ${activeIndex + 1} of ${LABS.length}`;
-  }
-
-  $('lab-tabs').innerHTML = LABS.map((lab, i) => {
-    const selected = lab.id === activeLabId;
-    const numStr = String(i + 1).padStart(2, '0');
-    const shortName = LAB_TAB_LABELS[lab.id] ?? lab.title.split(':')[0];
-    return `
-      <button
-        type="button"
-        role="tab"
-        class="labTabBtn"
-        id="tab-${lab.id}"
-        data-lab-tab="${lab.id}"
-        aria-selected="${selected}"
-        aria-controls="lab-panel"
-        tabindex="${selected ? '0' : '-1'}"
-      >
-        <span class="labTabMeta">
-          <span class="labTabNum">Lab ${numStr}</span>
-          ${lab.calculator === 'altitude' ? '<span class="labTabBadge">Live Calc</span>' : ''}
-        </span>
-        <span class="labTabName">${shortName}</span>
-      </button>`;
-  }).join('');
-}
-
-function renderActiveLab() {
-  const idx = Math.max(0, LABS.findIndex((l) => l.id === activeLabId));
-  const lab = LABS[idx];
-  const prevLab = idx > 0 ? LABS[idx - 1] : null;
-  const nextLab = idx < LABS.length - 1 ? LABS[idx + 1] : null;
-  const numStr = String(idx + 1).padStart(2, '0');
-  const shortTopic = (LAB_TAB_LABELS[lab.id] ?? lab.title.split(':')[0]).toUpperCase();
-  const tierLabel = TIERS.find((t) => t.id === tier).label;
-
-  const sourcesHtml = lab.sources
-    ? `<details class="sources">
-         <summary>Sources (${lab.sources.length})</summary>
-         <ol>${lab.sources
-           .map((s) => `<li>${s.url ? `<a href="${s.url}" target="_blank" rel="noreferrer">${s.label}</a>` : s.label}</li>`)
-           .join('')}</ol>
-       </details>`
-    : '';
-
-  const prevLabel = prevLab ? `&larr; ${String(idx).padStart(2, '0')} &middot; ${LAB_TAB_LABELS[prevLab.id]}` : '&larr; First lab';
-  const nextLabel = nextLab ? `${String(idx + 2).padStart(2, '0')} &middot; ${LAB_TAB_LABELS[nextLab.id]} &rarr;` : 'Last lab &rarr;';
-
-  $('lab-panel-host').innerHTML = `
-    <article
-      class="panel lab"
-      id="lab-panel"
-      role="tabpanel"
-      aria-labelledby="tab-${lab.id}"
-      tabindex="0"
-    >
-      <div>
-        <div class="labTop">
-          <span class="labBadge">Lab ${numStr} &middot; ${shortTopic}</span>
-          <p class="labSetting">${lab.setting}</p>
-        </div>
-        <h3 class="labTitle" id="${lab.id}-h">${lab.title}</h3>
-      </div>
-      <p class="question">${lab.question}</p>
-      <p class="labWhy">${lab.why}</p>
-      ${lab.calculator === 'altitude' ? altitudeCalculatorMarkup() : ''}
-      <div class="cols">
-        <div class="subCard">
-          <h3>What students measure</h3>
-          ${list(lab.measure)}
-        </div>
-        <div class="subCard">
-          <h3>Kit: ${tierLabel}</h3>
-          ${list(lab.kit[tier])}
-        </div>
-      </div>
-      <p class="callout"><strong>The wearable lesson.</strong> ${lab.wearableLesson}</p>
-      <div class="cols">
-        <div class="safetyBox">
-          <h3>Safety protocol</h3>
-          ${list(lab.safety)}
-        </div>
-        <div class="optOutBox">
-          <h4>If a student opts out</h4>
-          <p>${lab.optOut}</p>
-        </div>
-      </div>
-      ${sourcesHtml}
-      <div class="labPager" aria-label="Lab pagination">
-        <button
-          type="button"
-          class="labPagerBtn"
-          ${prevLab ? `data-lab-nav="${prevLab.id}"` : 'disabled'}
-        >${prevLabel}</button>
-        <span class="badgeMeta">${idx + 1} / ${LABS.length}</span>
-        <button
-          type="button"
-          class="labPagerBtn"
-          ${nextLab ? `data-lab-nav="${nextLab.id}"` : 'disabled'}
-        >${nextLabel}</button>
-      </div>
-    </article>`;
-
-  if (lab.calculator === 'altitude') {
-    renderAltitude();
-  }
-}
-
-function selectLab(id, { updateHash = true, focusTab = false, scrollToSection = false } = {}) {
-  if (!LABS.some((l) => l.id === id)) return;
-  activeLabId = id;
-  renderTabList();
-  renderActiveLab();
-  if (updateHash && window.location.hash !== `#${id}`) {
-    history.replaceState(null, '', `#${id}`);
-  }
-  if (focusTab) {
-    const tabBtn = $(`tab-${id}`);
-    if (tabBtn) tabBtn.focus();
-  }
-  if (scrollToSection) {
-    const host = $('labs-section');
-    if (host) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-function renderOptOutAndPrivacy() {
-  $('optout').innerHTML = OPT_OUT_TEMPLATE.map(
-    (rule, idx) => `
-      <li class="optOutRule">
-        <span class="optOutNum" aria-hidden="true">${idx + 1}</span>
-        <span>${rule}</span>
-      </li>`,
-  ).join('');
-
-  $('privacy-table').innerHTML = `
-    <thead>
-      <tr>
-        <th>Rule</th>
-        <th>What it covers</th>
-        <th>In a teaching lab</th>
-        <th>Official source</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${PRIVACY_GUIDE.map(
-        (p) => `
-        <tr>
-          <th scope="row">${p.law}</th>
-          <td>${p.covers}</td>
-          <td>${p.classroom}</td>
-          <td><a href="${p.link.url}" target="_blank" rel="noreferrer">${p.link.label}</a></td>
-        </tr>`,
-      ).join('')}
-    </tbody>`;
-}
-
-function setElevation(nextVal) {
-  const v = Number(nextVal);
-  if (!Number.isFinite(v)) return;
-  elevationM = clampElevation(v);
+function setElevation(value) {
+  elevationM = clampElevation(Number(value));
+  $('elev-error').textContent = '';
   renderAltitude();
 }
 
-$('tiers').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-tier]');
-  if (!b) return;
-  tier = b.dataset.tier;
-  renderTiers();
-  renderActiveLab();
-});
-
-$('lab-tabs').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-lab-tab]');
-  if (!b) return;
-  selectLab(b.dataset.labTab);
-});
-
-$('lab-tabs').addEventListener('keydown', (e) => {
-  const idx = LABS.findIndex((l) => l.id === activeLabId);
-  if (idx < 0) return;
-  let nextIdx = null;
-  if (e.key === 'ArrowRight') nextIdx = (idx + 1) % LABS.length;
-  else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + LABS.length) % LABS.length;
-  else if (e.key === 'Home') nextIdx = 0;
-  else if (e.key === 'End') nextIdx = LABS.length - 1;
-  if (nextIdx === null) return;
-  e.preventDefault();
-  selectLab(LABS[nextIdx].id, { focusTab: true });
-});
-
-$('lab-panel-host').addEventListener('click', (e) => {
-  const navBtn = e.target.closest('[data-lab-nav]');
-  if (navBtn) {
-    selectLab(navBtn.dataset.labNav, { scrollToSection: true });
-    return;
-  }
-  const presetBtn = e.target.closest('[data-elev-preset]');
-  if (presetBtn) {
-    setElevation(presetBtn.dataset.elevPreset);
-  }
-});
-
-$('lab-panel-host').addEventListener('input', (e) => {
-  if (e.target.id === 'elev-range') {
-    setElevation(e.target.value);
-    return;
-  }
-  if (e.target.id === 'elev-num') {
-    const raw = e.target.value.trim();
-    if (raw === '') return;
-    const v = Number(raw);
-    if (!Number.isFinite(v) || v < MIN_ELEVATION_M || v > MAX_ELEVATION_M) return;
-    setElevation(v);
-  }
-});
-
-$('lab-panel-host').addEventListener('focusout', (e) => {
-  if (e.target.id === 'elev-num') {
-    e.target.value = String(elevationM);
-  }
-});
-
-function openElevationCalculator({ updateHash = true } = {}) {
-  if (activeLabId !== 'altitude') {
-    selectLab('altitude', { updateHash: false });
-  }
-  if (updateHash && window.location.hash !== '#elevation') {
-    history.replaceState(null, '', '#elevation');
-  }
-  const el = $('elevation');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function radios(name, legend, options, current) {
+  return `
+    <fieldset class="choice">
+      <legend>${legend}</legend>
+      ${options
+        .map(
+          (o) =>
+            `<label><input type="radio" name="${name}" value="${o.value}" ${String(o.value) === String(current) ? 'checked' : ''} /><span>${o.label}</span></label>`,
+        )
+        .join('')}
+    </fieldset>`;
 }
 
-function handleHashNavigation() {
-  const hash = window.location.hash.replace(/^#/, '');
-  if (hash === 'elevation') {
-    openElevationCalculator({ updateHash: false });
-    return;
-  }
-  if (LABS.some((l) => l.id === hash) && activeLabId !== hash) {
-    selectLab(hash, { updateHash: false, scrollToSection: true });
-  }
+const hoursFor = (lab) => (lab.sessions[hours] ? hours : DEFAULT_HOURS);
+
+function sessionMarkup(lab) {
+  const s = lab.sessions[hoursFor(lab)];
+  return `
+    <p>${chem(s.note)}</p>
+    <ol class="steps">${s.steps.map(([min, text]) => `<li><b>${min} min</b><span>${chem(text)}</span></li>`).join('')}</ol>
+    ${lab.before ? `<p><strong>Before the session.</strong> ${lab.before}</p>` : ''}
+    <p class="fine">${lab.noThree ? `${lab.noThree} ` : ''}Times are planning estimates. They leave out travel and changing.</p>`;
 }
 
-$('kpi-pio2-btn')?.addEventListener('click', () => {
-  openElevationCalculator();
-});
+function kitMarkup(lab) {
+  const t = TIERS.find((x) => x.id === tier);
+  return `
+    <p class="meta">${t.cost} for four students${t.shared ? `, or ${t.shared} with one shared Polar H10` : ''}</p>
+    ${list(lab.kit[tier])}
+    ${lab.limits?.[tier] ? `<p class="limit"><strong>What this kit can’t do.</strong> ${chem(lab.limits[tier])}</p>` : ''}`;
+}
+
+function renderLab(lab) {
+  const idx = LABS.indexOf(lab);
+  const prev = LABS[idx - 1];
+  const next = LABS[idx + 1];
+  const lengths = [1, 2, 3].filter((h) => lab.sessions[h]).map((h) => ({ value: h, label: h === 1 ? '1 hour' : `${h} hours` }));
+  const art = document.querySelector(`#row-${lab.id} .art`)?.outerHTML ?? '';
+
+  $('lab-view').innerHTML = `
+    <article class="wrap labPage">
+      <div class="labTools"><a href="#labs">All six labs</a><button type="button" class="btn" id="print-lab">Print this lab</button></div>
+      <header class="labHero">
+        <div>
+          <p class="meta">Lab ${idx + 1}, ${NAMES[lab.id]}. ${lab.setting}</p>
+          <h1 tabindex="-1" id="lab-title">${chem(lab.question)}</h1>
+        </div>
+        <div class="labArt">${art}</div>
+      </header>
+      <p class="why">${chem(lab.why)}</p>
+      <section class="panel" aria-label="Session plan">
+        ${radios('hours', 'Session plan', lengths, hoursFor(lab))}
+        <div id="session" aria-live="polite">${sessionMarkup(lab)}</div>
+      </section>
+      ${lab.calculator === 'altitude' ? calculatorMarkup() : ''}
+      <div class="pair">
+        <section class="panel"><h2>What students measure</h2>${list(lab.measure)}</section>
+        <section class="panel" aria-label="Kit">
+          ${radios('tier', 'Kit', TIERS.map((t) => ({ value: t.id, label: t.label })), tier)}
+          <div id="kit" aria-live="polite">${kitMarkup(lab)}</div>
+        </section>
+      </div>
+      <section class="lesson"><h2>What the wearable teaches</h2><p>${chem(lab.wearableLesson)}</p></section>
+      <div class="pair">
+        <section class="panel"><h2>Safety</h2>${list(lab.safety)}</section>
+        <section class="panel"><h2>If a student opts out</h2><p>${chem(lab.optOut)}</p><p class="meta">The alternative is the same length and earns the same credit. No reason is needed.</p></section>
+      </div>
+      <section class="sources"><h2>Sources</h2><ol>${lab.sources
+        .map((s) => `<li>${s.url ? `<a href="${s.url}" target="_blank" rel="noreferrer">${s.label}</a>` : s.label}</li>`)
+        .join('')}</ol></section>
+      <nav class="pager" aria-label="Other labs">
+        ${prev ? `<a class="btn" href="#${prev.id}">Lab ${idx}: ${NAMES[prev.id]}</a>` : '<span></span>'}
+        ${next ? `<a class="btn" href="#${next.id}">Lab ${idx + 2}: ${NAMES[next.id]}</a>` : '<span></span>'}
+      </nav>
+    </article>`;
+  renderAltitude();
+}
+
+/** The hash decides what shows: a lab id opens that lab, anything else is a section of the home page. */
+function route({ initial = false } = {}) {
+  const hash = window.location.hash.slice(1);
+  const labId = hash === 'elevation' ? 'altitude' : hash;
+  const lab = LABS.find((l) => l.id === labId);
+
+  if (lab) {
+    const changed = openLabId !== lab.id;
+    openLabId = lab.id;
+    $('home').hidden = true;
+    $('lab-view').hidden = false;
+    if (changed) renderLab(lab);
+    document.title = `${NAMES[lab.id]} | Field Physiology Labs`;
+    if (hash === 'elevation') $('elevation').scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!initial) $('lab-title').focus({ preventScroll: true });
+    return;
+  }
+
+  const cameFromLab = openLabId !== null;
+  openLabId = null;
+  $('home').hidden = false;
+  $('lab-view').hidden = true;
+  $('lab-view').innerHTML = '';
+  document.title = HOME_TITLE;
+  const target = hash && hash !== 'top' ? $(hash) : null;
+  if (target?.tagName === 'DETAILS') target.open = true;
+  if (target) target.scrollIntoView({ behavior: cameFromLab || initial ? 'instant' : 'smooth' });
+  else if (hash === 'top') window.scrollTo({ top: 0 });
+  else if (cameFromLab) window.scrollTo({ top: homeScrollY, behavior: 'instant' });
+  if (cameFromLab) $('content').focus({ preventScroll: true });
+}
+
+function renderHomeDetails() {
+  $('optout').innerHTML = OPT_OUT_TEMPLATE.map((rule) => `<li>${rule}</li>`).join('');
+  $('privacy-guide').innerHTML = PRIVACY_GUIDE.map(
+    (p) => `
+      <div><h3>${p.law}</h3>
+        <dl><dt>What it covers</dt><dd>${p.covers}</dd><dt>In a teaching lab</dt><dd>${p.classroom}</dd></dl>
+        <p><a href="${p.link.url}" target="_blank" rel="noreferrer">${p.link.label}</a></p>
+      </div>`,
+  ).join('');
+  $('kit-costs').innerHTML = TIERS.map(
+    (t) => `<div class="kitCard"><h3>${t.label}</h3><p class="kitPrice">${t.cost}</p><p>${t.note}</p>${t.shared ? `<p class="kitShared">Or ${t.shared} with one shared Polar H10</p>` : ''}</div>`,
+  ).join('');
+}
 
 document.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href="#elevation"]');
-  if (!link) return;
-  e.preventDefault();
-  openElevationCalculator();
+  if (e.target.closest('.skip')) {
+    e.preventDefault();
+    $('content').focus();
+    return;
+  }
+  if (openLabId === null && e.target.closest('a[href^="#"]')) homeScrollY = window.scrollY;
+  if (e.target.closest('#print-lab')) window.print();
+  const preset = e.target.closest('[data-elev-preset]');
+  if (preset) setElevation(preset.dataset.elevPreset);
 });
 
-window.addEventListener('hashchange', handleHashNavigation);
+$('lab-view').addEventListener('change', (e) => {
+  const lab = LABS.find((l) => l.id === openLabId);
+  if (e.target.name === 'hours') {
+    hours = Number(e.target.value);
+    $('session').innerHTML = sessionMarkup(lab);
+  }
+  if (e.target.name === 'tier') {
+    tier = e.target.value;
+    $('kit').innerHTML = kitMarkup(lab);
+  }
+});
+
+$('lab-view').addEventListener('input', (e) => {
+  if (e.target.id === 'elev-range') setElevation(e.target.value);
+  if (e.target.id === 'elev-num') {
+    const raw = e.target.value.trim();
+    const v = Number(raw);
+    if (raw !== '' && v >= MIN_ELEVATION_M && v <= MAX_ELEVATION_M) setElevation(v);
+    else $('elev-error').textContent = 'Enter an elevation from 0 to 5,000 m.';
+  }
+});
+
+$('lab-view').addEventListener('focusout', (e) => {
+  if (e.target.id !== 'elev-num') return;
+  e.target.value = String(elevationM);
+  $('elev-error').textContent = '';
+});
+
+window.addEventListener('hashchange', () => route());
 
 initThemeToggle();
-renderTiers();
-renderTabList();
-renderActiveLab();
-renderAltitude();
-renderOptOutAndPrivacy();
+renderHomeDetails();
+route({ initial: true });
