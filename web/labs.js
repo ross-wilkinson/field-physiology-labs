@@ -98,7 +98,7 @@ export const LABS = [
     title: 'Breath-hold: the diving reflex',
     question: 'How much of the heart-rate slowdown comes from holding your breath, and how much comes from cool water on your face?',
     why: 'Holding a normal, unhurried breath triggers mild autonomic shifts, while immersing the face in cool water stimulates trigeminal cold receptors and recruits vagal bradycardia. This is the mammalian dive reflex. Students compare one hold with the face dry and one with the face in cool water. That separates simple apnea from the cold-receptor vagal reflex. In a pool, they stand in the same water for both holds, so only the face changes.',
-    measure: ['Resting heart rate and breathing rate', 'Heart rate during a breath-hold with the face dry', 'Heart rate during a matched breath-hold with the face in cool water', 'Blood oxygen saturation (SpO2) and hold duration in both conditions'],
+    measure: ['Resting heart rate and breathing rate', 'Heart rate during a breath-hold with the face dry', 'Heart rate during a second breath-hold with the face in cool water, compared at the same number of seconds', 'Blood oxygen saturation (SpO2) and hold duration in both conditions'],
     sessions: {
       1: {
         note: 'One dry hold and one cool-water hold for two students in each group.',
@@ -126,7 +126,8 @@ export const LABS = [
     safety: [
       'Two classmates supervise every hold, on land or in water. One stays within arm’s reach and watches the student. The other runs the clock and calls time.',
       'Take one normal breath in. Never hyperventilate first, because it hides the urge to breathe and can lead to a blackout.',
-      'Breathe at the first clear urge, and at 30 seconds at the latest. No contests. Recover fully before the next hold.',
+      'Hold only until you feel the need to breathe or any discomfort, then breathe. That is the default for every hold, however short it is. Nobody goes past 30 seconds, even if they feel fine.',
+      'No contests, and no pushing on to match an earlier hold. Recover fully before the next one.',
       'In water, stand no deeper than chest height, with a lifeguard on duty as well as the two classmates. Stay at the surface, with no underwater swimming.',
       'Students with a history of fainting, seizures or heart rhythm problems take the alternative unless a clinician has cleared them.',
     ],
