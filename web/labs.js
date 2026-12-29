@@ -53,6 +53,7 @@ export const LABS = [
         steps: [[20, 'Safety check and baseline: resting pulse, body mass and thermal comfort'], [15, 'Control: sit in a room at normal temperature and take the same measurements'], [10, 'Steam room: pulse and comfort rating every 2 minutes'], [30, 'Full recovery and drinks. Anyone whose pulse is not back near baseline stops here'], [10, 'Dry sauna: the same measurements'], [25, 'Recovery: pulse every 2 minutes, then drink, dry off and reweigh'], [45, 'Compare the three sessions, and check the watch against a hand-counted pulse'], [25, 'Discussion: why a cooler, wetter room can feel harder']],
       },
     },
+    ownDevice: true,
     buy: { basic: ['scale'], lab: ['skinThermometer'] },
     kit: {
       phone: ['Pulse counted by hand at the wrist for 30 seconds, because phones stay outside the hot room', 'A bathroom scale that reads to 0.1 kg, for body mass', 'Thermal comfort and effort ratings on a shared form'],
@@ -100,6 +101,7 @@ export const LABS = [
         steps: [[15, 'Baseline: resting heart rate and breathing rate'], [110, 'Walk with the same climb near the start and near the end, stopping to measure'], [35, 'Compare the two climbs: did heart rate, kcal and fuel mix change when the work did not?'], [20, 'Discussion']],
       },
     },
+    ownDevice: true,
     buy: { basic: [], lab: ['weatherMeter'] },
     kit: {
       phone: ['GPS tracking app for pace, distance and elevation', 'phyphox pressure log on barometer-equipped phones to see each climb as falling air pressure', 'Camera pulse, breathing count and effort rating at each stop'],
@@ -222,6 +224,7 @@ export const LABS = [
         steps: [[10, 'Use the calculator to predict the change at both heights'], [30, 'First height: resting heart rate, breathing rate and SpO2'], [25, 'The same short stair climb used at the low baseline'], [30, 'Second height: repeat the resting measurements'], [55, 'Plot SpO2 against PIO2 for all three heights, and compare devices'], [30, 'Discussion']],
       },
     },
+    ownDevice: true,
     buy: { basic: ['oximeter'], lab: [] },
     kit: {
       phone: ['Fingertip pulse oximeter for SpO2, shared by the group', 'Count breaths for one minute with a timer', 'Camera pulse', 'Stair-climb timing with the stopwatch', 'phyphox air pressure on barometer-equipped phones, compared with the calculator'],

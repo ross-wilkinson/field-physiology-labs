@@ -113,6 +113,7 @@ test('Each lab is priced from its own equipment', () => {
     archery: [0, 105, 105],
   });
   assert.deepEqual(prices(LABS), [18, 123, 181], 'Shared gear is counted once across all six labs');
+  assert.deepEqual(LABS.filter((l) => l.ownDevice).map((l) => l.id), ['heat', 'terrain', 'altitude'], 'Labs that need single heartbeats or a steady sensor keep the Polar H10');
   for (const lab of LABS) for (const id of [...lab.buy.basic, ...lab.buy.lab]) assert.ok(GEAR[id], `Unknown gear ${id}`);
   assert.ok(LABS.find((l) => l.id === 'altitude').kit.phone.some((k) => /oximeter/i.test(k)), 'Altitude needs an oximeter in every kit');
 });
