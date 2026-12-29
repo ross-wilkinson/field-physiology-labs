@@ -206,6 +206,7 @@ function kitMarkup(lab) {
     ${t.intro ? `<p>${t.intro}</p>` : ''}
     ${list(lab.kit[tier])}
     ${lab.limits?.[tier] ? `<p class="limit"><strong>What this kit can’t do.</strong> ${chem(lab.limits[tier])}</p>` : ''}
+    ${tier !== 'phone' && lab.ownDevice ? '<p class="fine">A student’s own watch, ring or band can replace some of the Polar H10s in this lab. Keep one H10 in each group as the reference. <a href="#own-devices">How to poll students</a></p>' : ''}
     ${tier === 'phone' ? '' : `<p class="fine">If students share a Polar H10, wash the strap between users. <a href="${STRAP_CARE}" target="_blank" rel="noreferrer">Polar’s care instructions</a></p>`}`;
 }
 
@@ -318,6 +319,9 @@ function renderHomeDetails() {
     <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lab</th>${TIERS.map((t) => `<th scope="col" role="columnheader">${t.label}</th>`).join('')}</tr></thead>
     <tbody role="rowgroup">${LABS.map((lab) => row(NAMES[lab.id], [lab])).join('')}</tbody>
     <tfoot role="rowgroup">${row('All six labs', LABS)}</tfoot>`;
+  const sharedCosts = LABS.filter((l) => l.ownDevice).map((l) => costPerStudent([l], 'wearable', 1));
+  $('shared-low').textContent = Math.min(...sharedCosts);
+  $('shared-high').textContent = Math.max(...sharedCosts);
   const { h10, ...sharedGear } = GEAR;
   const heat = LABS.find((l) => l.id === 'heat');
   $('cost-notes').innerHTML = [
