@@ -4,136 +4,143 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Field Physiology Labs — Ross Wilkinson, Ph.D.</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23661D9D'/%3E%3Cpath d='M5 23L13 11l5 7 3.5-4.5L27 23H5Z' fill='none' stroke='%23FFFFFF' stroke-width='2.1' stroke-linejoin='round'/%3E%3Ccircle cx='22.5' cy='9.5' r='2' fill='%23E9D5FF'/%3E%3C/svg%3E" />
+  <title>Field Physiology Labs | Ross Wilkinson, Ph.D.</title>
+  <meta name="description" content="Six undergraduate field labs in heat, metabolism, breath-holding, g-forces, altitude and archery. Each has 1, 2 or 3-hour session plans, three equipment kits, safety limits and a no-penalty opt-out." />
+  <link rel="canonical" href="https://ross-wilkinson.github.io/field-physiology-labs/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ross-wilkinson.github.io/field-physiology-labs/" />
+  <meta property="og:title" content="Six field labs that show students how their bodies work" />
+  <meta property="og:description" content="Six undergraduate field labs in heat, metabolism, breath-holding, g-forces, altitude and archery. Each has 1, 2 or 3-hour session plans, three equipment kits, safety limits and a no-penalty opt-out." />
+  <meta property="og:image" content="https://ross-wilkinson.github.io/field-physiology-labs/share.png" />
+  <meta property="og:image:alt" content="A green landscape with six numbered stops, one for each field lab" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F5B43'/%3E%3Cpath d='M5 23L13 11l5 7 3.5-4.5L27 23H5Z' fill='none' stroke='%23FFFFFF' stroke-width='2.1' stroke-linejoin='round'/%3E%3Ccircle cx='22.5' cy='9.5' r='2.4' fill='%23F08A54'/%3E%3C/svg%3E" />
   <script>
     try {
       var t = localStorage.getItem('rw-field-labs:theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
   </script>
+  <link rel="preload" href="fonts/barlowcondensed-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="labs.css" />
 </head>
 <body>
-  <nav class="topNav" aria-label="Primary navigation">
-    <div class="topNavInner">
-      <a class="brandMark" href="#">
-        <svg class="brandIcon" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#661D9D" />
-          <path d="M5 23L13 11l5 7 3.5-4.5L27 23H5Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round" />
-          <circle cx="22.5" cy="9.5" r="2" fill="#E9D5FF" />
-        </svg>
-        <span>Field Physiology Labs</span>
-      </a>
-      <div class="navRight">
-        <div class="navLinks">
-          <a href="#budget-tiers">Budget Tiers</a>
-          <a href="#labs-section">Labs</a>
-          <a href="#elevation">Elevation</a>
-          <a href="#opt-out">Opt-Out</a>
-          <a href="#other-projects">Other projects</a>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="siteHead wrap">
+    <a class="brand" href="#top">Field Physiology Labs</a>
+    <nav class="siteNav" aria-label="Main">
+      <a href="#labs">Labs</a>
+      <a href="#safety">Safety</a>
+      <a href="#costs">Costs</a>
+      <a href="#about">About</a>
+    </nav>
+    <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
+  </header>
+
+  <main id="content" tabindex="-1">
+    <div id="home">
+      <section class="hero wrap">
+        <div class="heroText">
+          <h1>Six field labs that show students how their bodies work</h1>
+          <p class="lede">Students measure their own physiology, question the device that measured it, and explain the result.</p>
+          <div class="actions"><a class="btn btnMain" href="#labs">See the six labs</a><a class="btn" href="#about">Ask Ross a question</a></div>
         </div>
-        <button id="themeToggle" class="themeBtn" type="button" aria-label="Switch theme"></button>
+        <dl class="sign">
+          <div><dt>Level</dt><dd>Undergraduate, first year and up</dd></div>
+          <div><dt>Time per lab</dt><dd>2 hours, with 1 and 3-hour options</dd></div>
+          <div><dt>Cost to equip four students</dt><dd><a href="#costs">About $40 to $720</a></dd></div>
+          <div><dt>If a student opts out</dt><dd>Same credit, no reason needed</dd></div>
+        </dl>
+      </section>
+      <noscript><p class="wrap notice">Turn on JavaScript to open the individual labs. This overview works without it.</p></noscript>
+      <nav class="trail" aria-label="The six labs on a trail map">
+        <svg viewBox="0 -75 1240 375" preserveAspectRatio="none" aria-hidden="true"><path d="M400 220H640V262H400Z" fill="#8FBBD0"/><path class="hill" d="M0 226C60 206 110 214 160 200S250 146 310 150s110 90 195 88 130-34 205-42S860 52 925 52s120 122 225 116c36-2 66-6 90-12V300H0Z"/></svg>
+        <a class="pin" href="#heat" style="left:7.26%;top:76.53%"><span class="pinName">Heat </span><span class="pinNum">1</span><span class="pinPole"></span></a>
+        <a class="pin" href="#terrain" style="left:24.19%;top:60.00%"><span class="pinName">Metabolism </span><span class="pinNum">2</span><span class="pinPole"></span></a>
+        <a class="pin" href="#snorkel" style="left:40.73%;top:79.20%"><span class="pinName">Breath-hold </span><span class="pinNum">3</span><span class="pinPole"></span></a>
+        <a class="pin" href="#karting" style="left:57.26%;top:72.27%"><span class="pinName">G-forces </span><span class="pinNum">4</span><span class="pinPole"></span></a>
+        <a class="pin" href="#altitude" style="left:74.60%;top:33.87%"><span class="pinName">Altitude </span><span class="pinNum">5</span><span class="pinPole"></span></a>
+        <a class="pin" href="#archery" style="left:92.74%;top:64.80%"><span class="pinName">Archery </span><span class="pinNum">6</span><span class="pinPole"></span></a>
+      </nav>
+      <div class="band">
+        <section class="wrap outcomes" aria-labelledby="out-h">
+          <h2 id="out-h">What students can do by the end</h2>
+          <div class="three">
+            <div><h3>Measure</h3><p>Record heart rate, breathing and effort outside the teaching lab, where conditions keep changing.</p></div>
+            <div><h3>Question the device</h3><p>Compare a watch or phone with a chest strap, and say when its number should not be trusted.</p></div>
+            <div><h3>Explain</h3><p>Use their own data, or a classmate’s, to explain a mechanism they first met in a textbook.</p></div>
+          </div>
+        </section>
+        <section id="labs" class="wrap labList" aria-labelledby="labs-h">
+        <h2 id="labs-h">The six labs at a glance</h2>
+        <article class="labRow" id="row-heat">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="Steam rising beside a thermometer" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 148H310" stroke="#1F5B43" stroke-width="4"/><path d="M92 132c-14-16 14-28 0-46s14-28 0-46" stroke="#B93E0A" stroke-width="4"/><path d="M132 132c-14-16 14-28 0-46s14-28 0-46" stroke="#B93E0A" stroke-width="4"/><path d="M172 132c-14-16 14-28 0-46s14-28 0-46" stroke="#B93E0A" stroke-width="4"/><rect x="246" y="26" width="22" height="88" rx="11" fill="#fff" stroke="#12241C" stroke-width="4"/><circle cx="257" cy="122" r="18" fill="#B93E0A" stroke="#12241C" stroke-width="4"/><path d="M257 112V52" stroke="#B93E0A" stroke-width="8"/></svg></div>
+          <div class="labText"><h3>1. Heat</h3><p>When the room is hotter than your skin, how do you still lose heat?</p><a href="#heat">Open lab 1</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Hand-counted pulse and a scale</dd></div><div><dt>Main safeguard</dt><dd>Clinician’s clearance for higher-risk students</dd></div><div><dt>Session lengths</dt><dd>1, 2 or 3 hours</dd></div></dl>
+        </article>
+        <article class="labRow" id="row-terrain">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="A walker on a hill, breathing out" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 150C70 150 110 96 180 96s110 40 180 10V170H0Z" fill="#1F5B43"/><circle cx="204" cy="50" r="11" fill="#12241C"/><path d="M200 62l-6 24M194 86l-12 14M194 86l12 14M199 68l14 10" stroke="#12241C" stroke-width="6"/><circle cx="226" cy="52" r="5" fill="#B93E0A"/><circle cx="242" cy="43" r="6" fill="#B93E0A"/><circle cx="262" cy="36" r="7" fill="#B93E0A"/><circle cx="286" cy="30" r="8" fill="#B93E0A"/><circle cx="314" cy="24" r="9" fill="#B93E0A"/></svg></div>
+          <div class="labText"><h3>2. Metabolism</h3><p>When you burn fuel on a long walk, how does it leave your body?</p><a href="#terrain">Open lab 2</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Phone</dd></div><div><dt>Main safeguard</dt><dd>Transport for anyone who can’t walk the route</dd></div><div><dt>Session lengths</dt><dd>1, 2 or 3 hours</dd></div></dl>
+        </article>
+        <article class="labRow" id="row-snorkel">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="A face lowered toward a bowl of cool water" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M58 170L84 78L142 66" stroke="#12241C" stroke-width="13"/><path d="M112 74L124 102" stroke="#12241C" stroke-width="9"/><circle cx="180" cy="86" r="26" fill="#12241C"/><path d="M106 102H274C274 138 242 154 190 154S106 138 106 102Z" fill="#fff" stroke="#12241C" stroke-width="4"/><path d="M116 116c12-8 24-8 37 0s25 8 37 0 25-8 37 0 25 8 37 0" stroke="#1F5B43" stroke-width="4"/></svg></div>
+          <div class="labText"><h3>3. Breath-hold</h3><p>Is it the held breath that slows your heart, or the cold on your face?</p><a href="#snorkel">Open lab 3</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Polar H10 chest strap</dd></div><div><dt>Main safeguard</dt><dd>Two classmates supervise, plus a lifeguard in water</dd></div><div><dt>Session lengths</dt><dd>1, 2 or 3 hours</dd></div></dl>
+        </article>
+        <article class="labRow" id="row-karting">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="A kart track corner with an arrow showing sideways force" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 190V120C40 62 84 40 140 40H380" stroke="#3B5147" stroke-width="52"/><path d="M40 190V120C40 62 84 40 140 40H380" stroke="#fff" stroke-width="3" stroke-dasharray="12 14"/><rect x="58" y="52" width="38" height="24" rx="5" transform="rotate(-45 77 64)" fill="#B93E0A" stroke="#12241C" stroke-width="3"/><path d="M114 96L174 146M174 146l-6-18M174 146l-19-2" stroke="#B93E0A" stroke-width="6"/></svg></div>
+          <div class="labText"><h3>4. G-forces</h3><p>How much of a racing heart rate is physical work, and how much is arousal?</p><a href="#karting">Open lab 4</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Polar H10 chest strap</dd></div><div><dt>Main safeguard</dt><dd>Track operator’s rules and briefing</dd></div><div><dt>Session lengths</dt><dd>1 or 2 hours</dd></div></dl>
+        </article>
+        <article class="labRow" id="row-altitude">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="A mountain with air molecules thinning toward the summit" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 170L170 34l44 48 24-22L340 170Z" fill="#1F5B43"/><path d="M170 34l-26 26 16 6 12-6 16 8 4-10Z" fill="#fff"/><circle cx="67" cy="18" r="3" fill="#B93E0A"/><circle cx="182" cy="24" r="3" fill="#B93E0A"/><circle cx="288" cy="18" r="3" fill="#B93E0A"/><circle cx="52" cy="47" r="3" fill="#B93E0A"/><circle cx="142" cy="39" r="3" fill="#B93E0A"/><circle cx="219" cy="47" r="3" fill="#B93E0A"/><circle cx="303" cy="41" r="3" fill="#B93E0A"/><circle cx="44" cy="65" r="3" fill="#B93E0A"/><circle cx="95" cy="61" r="3" fill="#B93E0A"/><circle cx="155" cy="65" r="3" fill="#B93E0A"/><circle cx="210" cy="64" r="3" fill="#B93E0A"/><circle cx="260" cy="65" r="3" fill="#B93E0A"/><circle cx="319" cy="66" r="3" fill="#B93E0A"/><circle cx="29" cy="92" r="3" fill="#B93E0A"/><circle cx="68" cy="89" r="3" fill="#B93E0A"/><circle cx="106" cy="85" r="3" fill="#B93E0A"/><circle cx="141" cy="87" r="3" fill="#B93E0A"/><circle cx="177" cy="91" r="3" fill="#B93E0A"/><circle cx="220" cy="83" r="3" fill="#B93E0A"/><circle cx="257" cy="92" r="3" fill="#B93E0A"/><circle cx="292" cy="87" r="3" fill="#B93E0A"/><circle cx="330" cy="91" r="3" fill="#B93E0A"/><circle cx="24" cy="111" r="3" fill="#B93E0A"/><circle cx="53" cy="111" r="3" fill="#B93E0A"/><circle cx="77" cy="108" r="3" fill="#B93E0A"/><circle cx="102" cy="105" r="3" fill="#B93E0A"/><circle cx="126" cy="112" r="3" fill="#B93E0A"/><circle cx="155" cy="109" r="3" fill="#B93E0A"/><circle cx="180" cy="115" r="3" fill="#B93E0A"/><circle cx="205" cy="110" r="3" fill="#B93E0A"/><circle cx="228" cy="115" r="3" fill="#B93E0A"/><circle cx="254" cy="111" r="3" fill="#B93E0A"/><circle cx="285" cy="115" r="3" fill="#B93E0A"/><circle cx="309" cy="109" r="3" fill="#B93E0A"/><circle cx="331" cy="111" r="3" fill="#B93E0A"/><circle cx="25" cy="132" r="3" fill="#B93E0A"/><circle cx="43" cy="130" r="3" fill="#B93E0A"/><circle cx="63" cy="128" r="3" fill="#B93E0A"/><circle cx="81" cy="130" r="3" fill="#B93E0A"/><circle cx="95" cy="136" r="3" fill="#B93E0A"/><circle cx="116" cy="130" r="3" fill="#B93E0A"/><circle cx="131" cy="129" r="3" fill="#B93E0A"/><circle cx="151" cy="127" r="3" fill="#B93E0A"/><circle cx="167" cy="128" r="3" fill="#B93E0A"/><circle cx="192" cy="131" r="3" fill="#B93E0A"/><circle cx="210" cy="132" r="3" fill="#B93E0A"/><circle cx="222" cy="131" r="3" fill="#B93E0A"/><circle cx="243" cy="129" r="3" fill="#B93E0A"/><circle cx="265" cy="133" r="3" fill="#B93E0A"/><circle cx="284" cy="136" r="3" fill="#B93E0A"/><circle cx="301" cy="128" r="3" fill="#B93E0A"/><circle cx="317" cy="130" r="3" fill="#B93E0A"/><circle cx="340" cy="131" r="3" fill="#B93E0A"/></svg></div>
+          <div class="labText"><h3>5. Altitude</h3><p>If air is always 20.93% oxygen, why does blood oxygen fall as you climb?</p><a href="#altitude">Open lab 5</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Fingertip oximeter</dd></div><div><dt>Main safeguard</dt><dd>Gentle ascent, and staff descend with anyone unwell</dd></div><div><dt>Session lengths</dt><dd>1, 2 or 3 hours</dd></div></dl>
+        </article>
+        <article class="labRow" id="row-archery">
+          <div class="labArt"><svg viewBox="0 0 360 170" role="img" aria-label="An arrow flying to a target above a heartbeat trace" class="art" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="278" cy="78" r="54" fill="#fff" stroke="#12241C" stroke-width="3"/><circle cx="278" cy="78" r="36" fill="#1F5B43" stroke="#12241C" stroke-width="3"/><circle cx="278" cy="78" r="18" fill="#B93E0A" stroke="#12241C" stroke-width="3"/><path d="M70 78H276M70 78l-14-10M70 78l-14 10M84 78l-14-10M84 78l-14 10" stroke="#12241C" stroke-width="4"/><path d="M20 146H70l7-10 7 10 6-34 8 44 6-10H170l7-10 7 10 6-34 8 44 6-10H340" stroke="#B93E0A" stroke-width="4"/></svg></div>
+          <div class="labText"><h3>6. Archery</h3><p>Can you release the arrow between heartbeats?</p><a href="#archery">Open lab 6</a></div>
+          <dl class="labFacts"><div><dt>Simplest kit</dt><dd>Polar H10 and slow-motion video</dd></div><div><dt>Main safeguard</dt><dd>Qualified instructor and range rules</dd></div><div><dt>Session lengths</dt><dd>1, 2 or 3 hours</dd></div></dl>
+        </article>
+        </section>
       </div>
+      <section id="safety" class="wrap block" aria-labelledby="safety-h">
+        <h2 id="safety-h">How students are protected</h2>
+        <div class="three">
+          <div><h3>Their health</h3><p>Every lab sets its own safety limits. The higher-risk labs name who needs a clinician’s clearance.</p></div>
+          <div><h3>Their choice</h3><p>Anyone can opt out without a reason. The alternative is the same length and earns the same credit.</p></div>
+          <div><h3>Their data</h3><p>Files carry codes, not names. The key is deleted when the course ends.</p></div>
+        </div>
+        <details id="opt-out" class="more"><summary>The five opt-out rules used in every lab</summary><ol id="optout"></ol></details>
+        <details id="privacy" class="more"><summary>How HIPAA, FERPA and the IRB apply</summary>
+          <p>Three sets of rules get mixed up when a class collects heart rate. Here is which one usually applies, and where to check. This is orientation, not legal advice. Your institution’s privacy office and IRB have the final word.</p>
+          <div id="privacy-guide" class="three"></div>
+        </details>
+      </section>
+      <section id="costs" class="wrap block" aria-labelledby="costs-h">
+        <h2 id="costs-h">What it costs to equip four students</h2>
+        <div id="kit-costs" class="three"></div>
+        <p class="shareNote"><strong>One Polar H10 each is best.</strong> Everyone can then record at the same time, and the session plans assume it. If the budget is tight, one student in each group wears it for the whole session. Before anyone else wears it, detach the sensor and machine wash the strap at 40 °C (104 °F). You can also give each student their own strap and share the sensor. Polar says <a href="https://support.polar.com/e_manuals/h10-heart-rate-sensor/polar-h10-user-manual-english/caring-for-your-heart-rate-sensor.htm" target="_blank" rel="noreferrer">not to use disinfectant or alcohol</a> on either part.</p>
+        <p class="fine">Estimates from typical US retail prices in December 2026. They leave out students’ own phones and watches, entry fees for the track, range or hot room, and transport.</p>
+      </section>
+      <section id="about" class="about" aria-labelledby="about-h">
+        <div class="wrap aboutIn">
+          <img src="ross.jpg" width="144" height="144" alt="Ross Wilkinson" />
+          <div>
+            <h2 id="about-h">Ross Wilkinson, Ph.D.</h2>
+            <p>These labs are an independent project. Questions and suggestions are welcome.</p>
+            <p class="links"><a href="https://www.linkedin.com/in/rossdwilkinson/" target="_blank" rel="noreferrer">Message me on LinkedIn</a><a href="https://github.com/ross-wilkinson" target="_blank" rel="noreferrer">GitHub</a></p>
+          </div>
+        </div>
+      </section>
     </div>
-  </nav>
-
-  <main class="pageWrap">
-    <header class="heroHeader">
-      <p class="eyebrow">Field physiology &middot; wearable curriculum</p>
-      <h1>How heat, terrain and g-forces turn everyday environments into a wearable physiology lab</h1>
-      <p class="lede">
-        A textbook tells students their heart rate rises in the heat. A steam room lets them watch it happen on their
-        own wrist. Six field physiology labs built around everyday wearables, with three equipment tiers and a no-penalty
-        opt-out path in every lab.
-      </p>
-    </header>
-
-    <section class="heroKpis" aria-label="Curriculum summary">
-      <div class="kpiCard">
-        <span class="kpiLabel">Curriculum</span>
-        <span class="kpiValue">6 Field Labs</span>
-        <span class="kpiSub">Heat, metabolism, breath-hold, g-forces, altitude, archery</span>
-      </div>
-      <div class="kpiCard">
-        <span class="kpiLabel">Active Kit</span>
-        <span class="kpiValue" id="kpi-tier-name">Smartphone only</span>
-        <span class="kpiSub">3 equipment budgets switchable live</span>
-      </div>
-      <div class="kpiCard">
-        <span class="kpiLabel">Opt-Out Coverage</span>
-        <span class="kpiValue">100% Parity</span>
-        <span class="kpiSub">No-penalty credit option in every lab</span>
-      </div>
-      <button type="button" class="kpiCard kpiCardAction" id="kpi-pio2-btn">
-        <span class="kpiLabel">Lab 5 &middot; Inspired PO<sub>2</sub></span>
-        <span class="kpiValue kpiValueAccent" id="kpi-pio2">115 mmHg</span>
-        <span class="kpiSub" id="kpi-pio2-sub">77% of sea-level PIO2 at 2,000 m</span>
-        <span class="kpiActionHint">Open calculator &darr;</span>
-      </button>
-    </section>
-
-    <section id="budget-tiers" class="panel budgetBar" aria-labelledby="tier-heading">
-      <div class="budgetBarCopy">
-        <p class="eyebrow">Equipment budget tiers</p>
-        <h2 id="tier-heading">Choose your kit budget</h2>
-        <p class="budgetBarNote" id="tier-note"></p>
-      </div>
-      <div class="segmented" role="radiogroup" aria-label="Equipment budget tier" id="tiers"></div>
-    </section>
-
-    <section id="labs-section" aria-labelledby="labs-heading">
-      <div class="sectionHeaderRow">
-        <div>
-          <p class="eyebrow">Field curriculum &middot; 6 protocols</p>
-          <h2 id="labs-heading">Select a lab protocol</h2>
-        </div>
-        <span class="badgeMeta" id="active-lab-counter">Lab 1 of 6</span>
-      </div>
-      <div id="lab-tabs" class="labTabList" role="tablist" aria-label="Field physiology labs"></div>
-      <div id="lab-panel-host"></div>
-    </section>
-
-    <section id="opt-out" class="panel" aria-labelledby="optout-heading">
-      <div class="panelHead panelHeadWrap">
-        <div>
-          <p class="eyebrow">Used in every lab</p>
-          <h2 id="optout-heading">The opt-out template</h2>
-        </div>
-        <span class="badgeMeta">5 standard rules</span>
-      </div>
-      <p class="panelLead">
-        Measuring your own body should never be a condition of the grade. These five rules go in every lab handout.
-      </p>
-      <ol id="optout" class="optOutList"></ol>
-    </section>
-
-    <section id="privacy" class="panel" aria-labelledby="privacy-heading">
-      <div class="panelHead panelHeadWrap">
-        <div>
-          <p class="eyebrow">For instructors</p>
-          <h2 id="privacy-heading">HIPAA, FERPA or the IRB?</h2>
-        </div>
-        <span class="badgeMeta">Orientation only</span>
-      </div>
-      <p class="panelLead">
-        Three sets of rules get mixed up when a class collects heart rate. Here is which one usually applies, and where
-        to check. This is orientation, not legal advice. Your institution&rsquo;s privacy office and IRB have the final word.
-      </p>
-      <div class="table-wrap"><table id="privacy-table"></table></div>
-    </section>
+    <div id="lab-view" hidden></div>
   </main>
 
-  <footer id="other-projects" class="siteFooter" aria-labelledby="other-projects-heading">
-    <div class="siteFooterInner">
-      <div class="siteFooterHead">
-        <p id="other-projects-heading" class="siteFooterTitle">Field Physiology Labs &mdash; Ross Wilkinson, Ph.D.</p>
-        <p class="siteFooterMeta">
-          Built by Ross Wilkinson. Explore more interactive apps from
-          <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">my portfolio</a>.
-        </p>
-      </div>
+  <footer class="siteFoot">
+    <div class="wrap">
+      <p>More from <a href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">my portfolio</a></p>
       <ul class="miniCardGrid">
         <li class="miniCardItem">
           <a class="miniCardLink" href="https://ross-wilkinson.github.io/" target="_blank" rel="noreferrer">
@@ -197,51 +204,9 @@
             </span>
           </a>
         </li>
-        <li class="miniCardItem">
-          <a class="miniCardLink" href="https://ross-wilkinson.github.io/cycling-sim/#/tour" target="_blank" rel="noreferrer">
-            <svg class="miniCardIcon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect width="36" height="36" rx="9" fill="#111318" />
-              <path d="M5 26L14.5 11.5L20 19.5L24.5 13.5L31 26H5Z" fill="#EAB308" fill-opacity="0.22" stroke="#EAB308" stroke-width="2" stroke-linejoin="round" />
-              <circle cx="14.5" cy="11.5" r="2.2" fill="#FACC15" />
-            </svg>
-            <span class="miniCardBody">
-              <span class="miniCardTitle">Tour de France Simulator</span>
-              <span class="miniCardTag">126 stages across 2022–2027 start lists</span>
-            </span>
-          </a>
-        </li>
-        <li class="miniCardItem">
-          <a class="miniCardLink" href="https://ross-wilkinson.github.io/hyrox-method/" target="_blank" rel="noreferrer">
-            <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="#5C800F" />
-              <rect x="6" y="15" width="3.5" height="11" rx="1.5" fill="#FFFFFF" />
-              <rect x="11.5" y="8" width="3.5" height="18" rx="1.5" fill="#FFFFFF" />
-              <rect x="17" y="8" width="3.5" height="18" rx="1.5" fill="#FFFFFF" />
-              <rect x="22.5" y="12" width="3.5" height="14" rx="1.5" fill="#FFFFFF" />
-            </svg>
-            <span class="miniCardBody">
-              <span class="miniCardTitle">HYROX Conditioning Method</span>
-              <span class="miniCardTag">HRR zones, 38-min 4&times;4, and medal standards</span>
-            </span>
-          </a>
-        </li>
-        <li class="miniCardItem">
-          <a class="miniCardLink" href="https://ross-wilkinson.github.io/commodity-risk-report/" target="_blank" rel="noreferrer">
-            <svg class="miniCardIcon" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="#111318" />
-              <path d="M5 24C11 23 16 17 20 11c2-3 4.5-4 7-4" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M5 24C12 24 17 20 22 15c2-2 3.5-2.5 5-2.5" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2" />
-            </svg>
-            <span class="miniCardBody">
-              <span class="miniCardTitle">Commodity Risk Report</span>
-              <span class="miniCardTag">Empirical tail-risk checks on nine futures</span>
-            </span>
-          </a>
-        </li>
       </ul>
     </div>
   </footer>
-
   <script type="module" src="app.js"></script>
 </body>
 </html>
