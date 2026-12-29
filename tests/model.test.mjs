@@ -11,7 +11,7 @@ import {
   effectiveO2Pct,
   elevationMetrics,
 } from '../web/model.js';
-import { DEFAULT_HOURS, LABS, TIERS, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
+import { DEFAULT_HOURS, GEAR, LABS, TIERS, costPerStudent, OPT_OUT_TEMPLATE, PRIVACY_GUIDE } from '../web/labs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -79,8 +79,8 @@ test('Safety and science corrections stay in place', () => {
   assert.ok(/lifeguard on duty/i.test(byId.snorkel.safety.join(' ')), 'In-water holds need a lifeguard');
   assert.ok(/either heart rate once per second or R-R intervals in milliseconds/i.test(byId.snorkel.wearableLesson), 'H10 memory holds 1 Hz heart rate or R-R intervals');
   assert.ok(/ride to the meeting points/i.test(byId.terrain.optOut), 'Walking lab needs a non-walking path');
-  for (const id of ['snorkel', 'karting', 'altitude', 'archery']) {
-    assert.ok(byId[id].limits?.phone, `State the phone-only limit for ${id}`);
+  for (const id of ['snorkel', 'karting', 'archery']) {
+    assert.ok(byId[id].limits?.phone, `State the basic-kit limit for ${id}`);
   }
   for (const lab of LABS) assert.ok(lab.sources?.length > 0, `Missing source for ${lab.id}`);
 });
@@ -98,7 +98,23 @@ test('Every session plan adds up, and only useful 3-hour versions exist', () => 
     }
     assert.ok(lab.sessions[DEFAULT_HOURS], `${lab.id} needs the default length`);
   }
-  for (const t of TIERS) assert.match(t.cost, /^About \$\d+$/);
+});
+
+test('Each lab is priced from its own equipment', () => {
+  assert.deepEqual(TIERS.map((t) => t.label), ['Basic kit', 'Wearables', 'Premium kit']);
+  const prices = (labs) => TIERS.map((t) => costPerStudent(labs, t.id));
+  const byId = Object.fromEntries(LABS.map((l) => [l.id, prices([l])]));
+  assert.deepEqual(byId, {
+    heat: [8, 113, 123],
+    terrain: [0, 105, 150],
+    snorkel: [3, 108, 119],
+    karting: [0, 105, 105],
+    altitude: [8, 113, 113],
+    archery: [0, 105, 105],
+  });
+  assert.deepEqual(prices(LABS), [18, 123, 181], 'Shared gear is counted once across all six labs');
+  for (const lab of LABS) for (const id of [...lab.buy.basic, ...lab.buy.lab]) assert.ok(GEAR[id], `Unknown gear ${id}`);
+  assert.ok(LABS.find((l) => l.id === 'altitude').kit.phone.some((k) => /oximeter/i.test(k)), 'Altitude needs an oximeter in every kit');
 });
 
 test('Published web tree passes hygiene and copy invariants', () => {
@@ -112,7 +128,8 @@ test('Published web tree passes hygiene and copy invariants', () => {
   }
 
   const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
-  assert.ok(html.includes(`${TIERS[0].cost} to ${TIERS[2].cost.replace('About ', '')}<`), 'Home page cost range must match the kits');
+  const all = LABS.flatMap((l) => TIERS.map((t) => costPerStudent([l], t.id)));
+  assert.ok(html.includes(`$${Math.min(...all)} to $${Math.max(...all)} per student<`), 'Home page cost range must match the kits');
   assert.ok(html.includes('my portfolio'));
   assert.ok(html.includes('M6 17h4.5l2.5-6 4 11 3-7 2 2H26'), 'Canonical Portfolio squircle SVG missing');
   assert.ok(html.includes('name="description"') && html.includes('og:image'), 'Link preview metadata missing');

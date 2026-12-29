@@ -85,15 +85,20 @@ h1 { font-size: clamp(44px, 6.2vw, 80px); letter-spacing: -0.01em; }
 .sign dd { font-weight: 600; font-size: 19px; text-wrap: balance; }
 .sign a, .band .outcomes a { color: #fff; }
 
-.trail { position: relative; aspect-ratio: 1240 / 375; min-height: 220px; width: 100%; }
-.trail > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail { position: relative; aspect-ratio: 1240 / 375; min-height: 330px; width: 100%; }
+.land { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hill { fill: var(--band); }
+.prop { position: absolute; height: auto; transform: translate(-50%, -100%); }
+.cabin { width: clamp(28px, 6.4vw, 120px); }
+.tree { width: clamp(9px, 2.1vw, 40px); }
+.target { width: clamp(28px, 5.2vw, 98px); }
+.track { width: clamp(62px, 14.5vw, 270px); }
+.pine { fill: #3f8466; }
 .pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; color: var(--ink); text-decoration: none; }
 .pinName { font-weight: 600; font-size: 18px; line-height: 1.3; padding-bottom: 5px; white-space: nowrap; }
 .pinNum { width: 46px; height: 46px; border-radius: 50%; background: var(--button); color: #fff; font: 700 25px/46px var(--head); text-align: center; }
 .pin:hover .pinNum { background: #963106; }
 .pin:hover .pinName { text-decoration: underline; }
-.pinArt { position: absolute; top: calc(100% + 0.7vw); left: 50%; transform: translateX(-50%); width: clamp(40px, 7.4vw, 130px); height: auto; }
 .pinPole { width: 3px; height: 22px; background: var(--ink); }
 
 .band { background: var(--band); color: #fff; margin-top: -2px; padding: 16px 0 72px; }
@@ -124,11 +129,16 @@ h1 { font-size: clamp(44px, 6.2vw, 80px); letter-spacing: -0.01em; }
 .more > p, .more ol { max-width: 48em; margin: 8px 0 20px; }
 .more ol { padding-left: 24px; display: grid; gap: 8px; }
 .more dt { font-weight: 600; margin-top: 8px; }
-.kitPrice { font: 700 40px/1.1 var(--head); margin-bottom: 8px; }
-.shareNote { max-width: 46em; }
-.kitPrice, .block .three .kitPrice { color: var(--ink); }
-.block .three .kitShared { color: var(--ink); font-weight: 600; margin-top: 10px; }
-.kitCard { background: var(--card); border: 2px solid var(--line); border-radius: 4px; padding: 20px 24px; }
+.costs { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.costs th, .costs td { padding: 14px 24px 14px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.costs thead th { font-weight: 600; color: var(--sub); border-color: var(--line); }
+.costs th:first-child { width: 17%; }
+.costs [scope='row'] { font: 700 26px/1.2 var(--head); }
+.costs td b { display: block; font: 700 26px/1.2 var(--head); font-variant-numeric: tabular-nums; }
+.costs td span { display: block; font-size: 16px; line-height: 1.4; color: var(--sub); }
+.costs td .tierName { display: none; }
+.costNotes { border-top: 0; padding-top: 0; }
+.costs tfoot > tr > * { border-top: 2px solid var(--line); border-bottom: 0; }
 
 .about { margin-top: 72px; border-top: 2px solid var(--line); }
 .aboutIn { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: center; padding-block: 48px; }
@@ -196,6 +206,17 @@ h1 { font-size: clamp(44px, 6.2vw, 80px); letter-spacing: -0.01em; }
   .pinName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .pinNum { width: 44px; height: 44px; line-height: 44px; }
   .pin[href='#archery'] { margin-left: -4px; }
+  .trail { min-height: 220px; }
+  .costs, .costs tbody, .costs tfoot, .costs tr, .costs [scope='row'] { display: block; width: auto; }
+  .costs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .costs tr { border-bottom: 1px solid var(--hair); padding: 14px 0; }
+  .costs tfoot tr { border-top: 2px solid var(--line); border-bottom: 0; }
+  .costs tr > *, .costs tfoot > tr > * { border: 0; padding: 0; }
+  .costs tr > th:first-child { width: auto; }
+  .costs tr > td { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding-top: 10px; }
+  .costs td .tierName { display: block; font-size: 18px; font-weight: 600; color: var(--ink); }
+  .costs td b { font-size: 24px; }
+  .costs td span:last-child { grid-column: 1 / -1; }
   .siteNav { order: 3; width: 100%; justify-content: space-between; }
   .hero { padding-top: 16px; }
   .block { padding-top: 56px; }
